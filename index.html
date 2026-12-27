@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salas 3D · NEB</title>
+<style>
+  :root { --fondo:#101214; --panel:#181b1f; --borde:#2b3036; --texto:#e7e9ec; --tenue:#9aa3ad; --acento:#e6c02a; --ok:#3fbf86; --falla:#ef6a55; --obs:#e0a83a; --off:#9aa3ad;
+    --font:'Montserrat',system-ui,'Segoe UI',sans-serif; --font-display:'Comfortaa','Montserrat',system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; font:13px/1.4 var(--font); color:var(--texto); background:var(--fondo); overflow:hidden; }
+  #app { display:grid; grid-template-columns:310px 1fr; height:100%; }
+  aside { background:var(--panel); border-right:1px solid var(--borde); overflow-y:auto; padding:12px 14px 30px; }
+  .logo { display:flex; align-items:center; gap:9px; margin:-12px -14px 10px; padding:11px 14px; background:#0a0a0a; border-bottom:1px solid var(--borde); }
+  .logo svg { width:32px; height:32px; flex:none; }
+  .logo .w { font-family:var(--font-display); font-weight:700; font-size:25px; color:#fff; line-height:1; margin-top:-5px; }
+  .logo .t { border-left:2px solid var(--acento); padding-left:9px; font-family:var(--font-display); font-weight:700; font-size:15px; color:#fff; }
+  h2, #prop h3 { font-family:var(--font-display); }
+  .res { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
+  .res span { font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; color:#101214; }
+  .av { display:flex; gap:7px; align-items:flex-start; padding:6px 7px; border:1px solid var(--borde); border-radius:6px; margin-bottom:4px; cursor:pointer; font-size:11.5px; background:#14171a; }
+  .av:hover { border-color:var(--acento); } .av i { flex:none; width:9px; height:9px; border-radius:50%; margin-top:4px; }
+  .av b { display:block; } .av small, .hist small { color:var(--tenue); }
+  .hist { border-left:2px solid var(--borde); padding:2px 0 2px 8px; margin:6px 0; font-size:11.5px; }
+  .sub { color:var(--tenue); font-size:11px; margin-bottom:10px; }
+  h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--tenue); margin:16px 0 6px; border-top:1px solid var(--borde); padding-top:12px; }
+  label { display:block; color:var(--tenue); font-size:11px; margin:6px 0 2px; }
+  input,select,button { font:inherit; color:var(--texto); background:#101214; border:1px solid var(--borde); border-radius:6px; padding:6px 8px; width:100%; }
+  input:focus,select:focus { outline:1px solid var(--acento); }
+  button { cursor:pointer; background:#23272d; } button:hover { background:#2f353d; }
+  button.pri { background:var(--acento); border-color:var(--acento); color:#1a1205; font-weight:600; } button.pri:hover { filter:brightness(1.08); }
+  .fila { display:flex; gap:6px; } .fila > * { flex:1; min-width:0; }
+  .selector { display:flex; align-items:center; gap:6px; text-align:left; background:#101214; font-weight:600; }
+  .selector span:first-child { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .selector .fl { color:var(--acento); }
+  #edif-caja { margin-top:5px; border:1px solid var(--acento); border-radius:8px; padding:6px; background:#14171a; }
+  #lista-edif { max-height:min(46vh,360px); overflow-y:auto; overscroll-behavior:contain; }
+  #lista-edif button { display:block; text-align:left; background:none; border:0; border-bottom:1px solid var(--borde); border-radius:0; padding:7px 4px; }
+  #lista-edif button:hover, #lista-edif button.act { background:#23272d; }
+  #lista-edif button.act b { color:var(--acento); }
+  #lista-edif b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lista-edif small { color:var(--tenue); font-size:11px; }
+  #lista-edif em { font-style:normal; color:#101214; background:var(--acento); border-radius:20px; padding:0 6px; font-size:10px; font-weight:600; margin-left:5px; }
+  .cat { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+  .cat button { text-align:left; font-size:12px; padding:5px 7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cat button b { color:var(--acento); font-weight:600; margin-right:4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chips button { width:auto; font-size:11px; padding:3px 7px; border-radius:20px; }
+  .chk { display:flex; align-items:center; gap:7px; color:var(--texto); font-size:12px; margin:4px 0; cursor:pointer; }
+  .chk input { width:auto; }
+  main { position:relative; min-width:0; }
+  canvas { display:block; }
+  #etqs { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .etq { position:absolute; left:0; top:0; will-change:transform; background:rgba(16,18,20,.85); border:1px solid var(--borde); border-radius:4px; padding:1px 5px; font-size:10.5px; white-space:nowrap; }
+  .etq i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+  .etq.flu { font-weight:600; border-width:1.5px; background:rgba(16,18,20,.92); }
+  .etq.sel { border-color:var(--acento); color:var(--acento); }
+  body.sin-ley #etqs, body.sin-ley #pie-main { display:none; }
+  #vistas button.no { color:var(--tenue); text-decoration:line-through; }
+  #eq-lista { max-height:min(44vh,380px); overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--borde); border-radius:6px; background:#14171a; position:relative; }
+  #eq-lista .g { position:sticky; top:0; background:#1d2126; color:var(--tenue); font-size:10.5px; font-weight:600; padding:4px 8px; border-bottom:1px solid var(--borde); }
+  #eq-lista button { display:flex; align-items:center; gap:8px; text-align:left; background:none; border:0; border-bottom:1px solid var(--borde); border-radius:0; padding:6px 8px; font-size:12px; }
+  #eq-lista button:hover { background:#23272d; } #eq-lista button.act { background:#2b2a1c; box-shadow:inset 3px 0 0 var(--acento); }
+  #eq-lista i { flex:none; width:9px; height:9px; border-radius:50%; } #eq-lista button > span { flex:1; min-width:0; }
+  #eq-lista b { font-weight:600; } #eq-lista small { display:block; color:var(--tenue); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #eq-lista em { flex:none; font-style:normal; font-size:10.5px; color:var(--tenue); }
+  #eq-lista .fuera { padding:6px 8px; font-size:11.5px; color:var(--tenue); border-bottom:1px solid var(--borde); }
+  .pasos { display:flex; gap:5px; margin:8px 0 2px; } .pasos button { padding:4px 6px; font-size:11.5px; }
+  #prop { position:absolute; top:12px; right:12px; width:290px; background:rgba(24,27,31,.97); border:1px solid var(--borde); border-radius:10px; padding:12px; display:none; max-height:calc(100% - 24px); overflow-y:auto; }
+  #prop h3 { margin:0 0 4px; font-size:14px; }
+  .estado { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600; color:#fff; }
+  #pie-main { position:absolute; left:12px; right:12px; bottom:10px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; pointer-events:none; }
+  #barra, #ayuda { color:var(--tenue); font-size:11px; background:rgba(16,18,20,.8); padding:4px 9px; border-radius:6px; }
+  #barra { color:var(--texto); font-size:11.5px; }
+  #vistas { position:absolute; left:12px; top:12px; display:flex; gap:5px; z-index:3; }
+  #b-panel { font-size:16px; line-height:1; padding:6px 10px; }
+  #app.cerrado { grid-template-columns:0 1fr; } #app.cerrado aside { display:none; }
+  #velo { display:none; }
+  @media (max-width:760px) {
+    html,body { height:100dvh; }
+    #app, #app.cerrado { grid-template-columns:1fr; }
+    aside { position:fixed; top:0; bottom:0; left:0; width:min(88vw,330px); z-index:20; box-shadow:0 0 30px rgba(0,0,0,.6); }
+    #app:not(.cerrado) #velo { display:block; position:fixed; inset:0; z-index:15; background:rgba(0,0,0,.45); }
+    #prop { left:8px; right:8px; top:auto; bottom:8px; width:auto; max-height:46%; z-index:6; }
+    #ayuda { display:none; } #pie-main { bottom:6px; left:8px; right:8px; }
+    input,select,button { font-size:16px; }
+  }
+  @media (min-width:761px) and (max-width:1130px) { #prop { top:54px; max-height:calc(100% - 66px); } }
+  #vistas button { width:auto; background:rgba(24,27,31,.92); }
+  .leyenda { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:var(--tenue); margin-top:4px; }
+  .leyenda i { display:inline-block; width:14px; height:4px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  body:not(.editando) .solo-ed { display:none !important; }
+  body.editando .solo-ver { display:none !important; }
+  #edbar { position:absolute; top:52px; left:12px; display:none; align-items:center; gap:6px; background:rgba(24,27,31,.97); border:1px solid var(--acento); border-radius:10px; padding:6px 8px; z-index:4; white-space:nowrap; font-size:12px; }
+  body.editando #edbar { display:flex; }
+  #edbar button { width:auto; padding:5px 10px; } #edbar button:disabled { opacity:.45; cursor:default; }
+  #edbar .quien { color:var(--acento); font-weight:600; max-width:190px; overflow:hidden; text-overflow:ellipsis; }
+  #edbar .est { color:var(--tenue); } #edbar .est.sucio { color:var(--obs); font-weight:600; }
+  a.ot { color:var(--acento); cursor:pointer; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; }
+  .nota { font-size:11.5px; margin:6px 0; padding:6px 8px; background:#14171a; border-left:2px solid var(--obs); border-radius:0 6px 6px 0; }
+  .dato { font-size:11.5px; margin:5px 0; }
+  .otf { padding:6px 7px; border:1px solid var(--borde); border-radius:6px; margin-bottom:4px; cursor:pointer; font-size:11.5px; background:#14171a; }
+  .otf:hover { border-color:var(--acento); } .otf small { color:var(--tenue); }
+  #prop .x { position:absolute; top:6px; right:6px; width:26px; height:26px; padding:0; border-radius:50%; line-height:1; }
+  #prop h3 { padding-right:26px; }
+  #prop h4 { font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--tenue); margin:10px 0 2px; }
+  #visor { display:none; position:absolute; inset:0; background:rgba(8,12,18,.9); align-items:center; justify-content:center; z-index:30; padding:12px; }
+  #visor img { max-width:94%; max-height:94%; border-radius:6px; cursor:zoom-out; }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-top:3px solid var(--acento); border-radius:10px; padding:16px; width:min(520px,100%); max-height:94%; overflow:auto; font-size:13px; }
+  .tarjeta h3 { font-family:var(--font-display); margin:0 0 4px; font-size:16px; } .tarjeta p { margin:8px 0; }
+  .tarjeta.pdf { width:min(980px,100%); height:96%; display:flex; flex-direction:column; }
+  .docs { display:flex; flex-direction:column; gap:4px; }
+  a.doc { display:flex; flex-direction:column; gap:1px; overflow-wrap:anywhere; text-decoration:none; color:var(--texto); background:#14171a; border:1px solid var(--borde); border-left:3px solid var(--acento); border-radius:6px; padding:5px 8px; font-size:11.5px; }
+  a.doc:hover { border-color:var(--acento); } a.doc b { flex:none; color:var(--acento); font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; min-width:74px; }
+  a.doc.tenue { border-left-color:var(--borde); } a.doc.tenue b { color:var(--tenue); }
+  .tarjeta.diag { width:min(1120px,100%); max-height:96%; display:flex; flex-direction:column; }
+  .tarjeta.diag .lienzo { overflow:auto; border-radius:8px; border:1px solid var(--borde); color-scheme:dark; flex:1; min-height:0; }
+  .tarjeta.diag svg { display:block; width:100%; min-width:760px; height:auto; }
+  .tarjeta.diag .planos { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; flex:none; }
+  .tarjeta.diag .planos b { font-size:12px; margin-right:4px; }
+  .tarjeta.diag .planos a { padding:4px 10px; font-size:12px; line-height:1.2; }
+  .tarjeta.diag .planos small { display:block; font-size:9.5px; font-weight:400; opacity:.75; }
+  .tarjeta.diag .fi:hover rect { stroke:#fff; stroke-width:1.5; }
+  .tarjeta.pdf iframe { flex:1; border:0; background:#fff; border-radius:6px; margin-top:8px; }
+  a.boton { display:block; text-align:center; text-decoration:none; color:var(--texto); background:#23272d; border:1px solid var(--borde); border-radius:6px; padding:6px 8px; }
+  a.boton.pri { background:var(--acento); border-color:var(--acento); color:#1a1205; font-weight:600; }
+  #aviso { position:absolute; left:50%; bottom:58px; transform:translateX(-50%); background:#0a0a0a; border:1px solid var(--acento); border-radius:8px; padding:8px 14px; font-size:12.5px; display:none; z-index:40; max-width:90%; text-align:center; }
+  #aviso.err { border-color:var(--falla); }
+  @media (max-width:760px) { #edbar { left:8px; right:8px; flex-wrap:wrap; white-space:normal; } }
+  #fp-hud { position:absolute; top:12px; left:12px; display:none; align-items:center; gap:10px; background:rgba(16,18,20,.85); border:1px solid var(--borde); border-radius:10px; padding:6px 8px 6px 12px; font-size:11.5px; color:var(--tenue); z-index:2; max-width:min(430px, calc(100% - 24px)); }
+  #fp-hud button { width:auto; padding:5px 10px; flex:none; color:var(--texto); }
+  #mira { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:rgba(255,255,255,.55); display:none; pointer-events:none; z-index:3; }
+  #joy { position:absolute; left:18px; bottom:64px; width:112px; height:112px; border-radius:50%; background:rgba(24,27,31,.55); border:1px solid var(--borde); display:none; z-index:5; touch-action:none; }
+  #joy i { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px; border-radius:50%; background:rgba(230,192,42,.85); }
+  body.fp #fp-hud { display:flex; } body.fp #mira { display:block; } body.fp #vistas, body.fp #ayuda { display:none; }
+  @media (pointer:coarse) { body.fp #joy { display:block; } }
+  body.fp #prop { z-index:6; }
+  @media (max-width:760px) { body.fp #prop { max-height:40%; } }
+  #puerta { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:18px; background:radial-gradient(1200px 700px at 50% 20%, #20252b, #0c0e10); }
+  #puerta .c { width:min(430px,100%); text-align:center; } #puerta svg { width:62px; height:62px; } #puerta h1 { font-family:var(--font-display); font-size:23px; margin:10px 0 6px; } #puerta p { color:var(--tenue); margin:0 0 16px; font-size:14px; line-height:1.55; }
+  #puerta p.mal { color:var(--texto); background:rgba(239,106,85,.13); border:1px solid var(--falla); border-radius:8px; padding:9px 12px; } #puerta button { width:auto; padding:10px 20px; font-size:14px; }
+  #carga { position:absolute; inset:0; z-index:5; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(16,18,20,.82); color:var(--tenue); font-size:13px; }
+  .giro { width:30px; height:30px; border-radius:50%; border:3px solid var(--borde); border-top-color:var(--acento); animation:giro .9s linear infinite; } @keyframes giro { to { transform:rotate(360deg); } }
+  body:not(.neb) .solo-neb { display:none !important; } img[data-foto] { background:#23272d; min-height:44px; }
+  .fotoeq { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:4px; } .fotoeq img { width:100%; height:58px; object-fit:cover; border-radius:4px; cursor:zoom-in; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<script src="datos/catalogo.js"></script>
+</head>
+<body>
+<div id="puerta"><div class="c"><div id="pu-logo"></div><h1>Salas 3D</h1><div id="pu-txt"></div><button id="pu-in" class="pri">Entrar con cuenta NEB</button><p style="margin:16px 0 0;font-size:12.5px">Si Google muestra varias cuentas, elige la de @nebchile.cl. Si dice "No se pudo abrir el archivo", abre esta página en una ventana de incógnito y entra solo con esa cuenta.</p></div></div>
+<div id="app">
+  <aside>
+    <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#000" stroke="rgba(255,255,255,.18)" stroke-width="1"/><g fill="none" stroke="#e6c02a" stroke-width="2.6"><path d="M40.3 71.9 A10.2 10.2 0 0 1 19.9 71.9 L19.9 28.1 A10.5 10.5 0 0 1 37.8 20.7 L59.5 44.8"/><path d="M59.7 28.1 A10.2 10.2 0 0 1 80.1 28.1 L80.1 71.9 A10.5 10.5 0 0 1 62.2 79.3 L40.5 55.2"/></g></svg><span class="w">neb</span><span class="t">Salas 3D</span></div>
+    <div class="sub">Salas de calderas y de bombas, enlazadas a la gestión de activos</div>
+
+    <label>Edificio</label>
+    <button id="edif" class="selector" aria-haspopup="listbox" aria-expanded="false"><span id="edif-nombre">Elegir edificio…</span><span class="fl">▾</span></button>
+    <div id="edif-caja" style="display:none">
+      <input id="edif-buscar" type="search" placeholder="Buscar entre todos los edificios…" autocomplete="off">
+      <div id="edif-cuenta" class="sub" style="margin:4px 0"></div>
+      <div id="lista-edif" role="listbox"></div>
+    </div>
+    <div class="fila">
+      <div><label>Torre</label><select id="torre"></select></div>
+      <div><label>Sala</label><select id="tipo"><option value="CT">Central térmica</option><option value="SB">Sala de bombas</option></select></div>
+    </div>
+    <div class="sub" id="origen" style="margin:8px 0 0"></div>
+    <div class="solo-ed">
+      <div class="fila" style="margin-top:8px">
+        <button id="b-armar" title="Vuelve a distribuir los equipos del inventario automáticamente">Rearmar desde activos</button>
+        <button id="b-nueva" title="Proyecto de sala nueva, sin edificio">Sala nueva</button>
+      </div>
+      <label>Proyectos (salas nuevas)</label>
+      <select id="guardadas"></select>
+    </div>
+
+    <div id="sec-equipos" style="display:none">
+      <h2>Equipos de la sala <span id="eq-cuenta"></span></h2>
+      <input id="eq-buscar" type="search" placeholder="Buscar equipo, marca o estado…" autocomplete="off" style="margin-bottom:5px">
+      <div id="eq-lista"></div>
+    </div>
+
+    <div id="sec-estado" style="display:none">
+      <h2>Estado y fallas</h2>
+      <div class="res" id="resumen"></div>
+      <div id="avisos"></div>
+    </div>
+
+    <div id="sec-ots" style="display:none">
+      <h2>Órdenes de trabajo</h2>
+      <div id="ots"></div>
+    </div>
+
+    <div id="sec-fotos" style="display:none">
+      <h2>Fotos de referencia (OT)</h2>
+      <div id="fotos" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px"></div>
+    </div>
+
+    <div class="solo-ed">
+      <h2>Recinto</h2>
+      <label>Nombre</label><input id="nombre">
+      <div class="fila">
+        <div><label>Ancho (m)</label><input id="ancho" type="number" step="0.1" min="2"></div>
+        <div><label>Fondo (m)</label><input id="fondo" type="number" step="0.1" min="2"></div>
+        <div><label>Alto (m)</label><input id="alto" type="number" step="0.1" min="2"></div>
+      </div>
+      <div id="sec-faltan" style="display:none">
+        <h2>Activos sin ubicar</h2>
+        <div class="chips" id="faltan"></div>
+      </div>
+      <h2>Agregar equipo</h2>
+      <div class="cat" id="cat"></div>
+    </div>
+
+    <h2>Ver</h2>
+    <label class="chk"><input type="checkbox" id="v-tub" checked> Cañerías (esquema)</label>
+    <label class="chk"><input type="checkbox" id="v-etq" checked> Leyendas de equipos</label>
+    <label class="chk"><input type="checkbox" id="v-rot" checked> Leyendas de cañerías (entradas y salidas)</label>
+    <label class="chk"><input type="checkbox" id="v-est" checked> Estado según última OT</label>
+    <div class="leyenda" id="leyenda"></div>
+
+    <h2>Archivo</h2>
+    <div class="fila"><button id="b-png">Imagen PNG</button><button id="b-exp" class="solo-ed">Exportar</button><button id="b-imp" class="solo-ed">Importar</button></div>
+    <button id="b-borrar" class="solo-ed" style="margin-top:6px">Volver a la distribución de base</button>
+    <input type="file" id="f-imp" accept=".json" style="display:none">
+
+    <h2>Acceso</h2>
+    <div id="acceso"></div>
+    <div class="sub" id="pie" style="margin-top:12px"></div>
+  </aside>
+  <main>
+    <div id="etqs"></div>
+    <div id="velo"></div>
+    <div id="vistas"><button id="b-panel" title="Mostrar u ocultar el panel">☰</button><button data-v="iso">3D</button><button data-v="planta">Planta</button><button data-v="frente">Frente</button><button id="b-fp" class="solo-ver" title="Caminar por la sala en primera persona">Recorrer</button><button id="b-diag" title="Diagrama de flujo del edificio">Diagrama</button><button id="b-eq" title="Ver el listado de equipos de esta sala">Equipos</button><button class="b-ley" title="Mostrar u ocultar las leyendas sobre la sala">Leyendas</button><button id="b-editar" class="solo-ver solo-neb" title="Modificar la sala (cuentas @nebchile.cl)">✎ Editar</button></div>
+    <div id="edbar"></div>
+    <div id="fp-hud"><span></span><button class="b-ley" title="Mostrar u ocultar las leyendas">Leyendas</button><button id="fp-salir">Salir del recorrido</button></div>
+    <div id="mira"></div>
+    <div id="joy"><i></i></div>
+    <div id="prop"></div>
+    <div id="pie-main"><div id="ayuda"></div><div id="barra"></div></div>
+    <div id="carga"><div class="giro"></div><span id="carga-txt"></span></div>
+    <div id="aviso"></div>
+    <div id="visor"></div>
+  </main>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Esta página es solo el visor: no contiene datos de ningún edificio. Todo lo entrega el Panel de activos de NEB (Apps Script)
+// a quien tiene acceso: un cliente con su link (#k=…, ve solo sus instalaciones) o NEB con su cuenta (#pase=…, por Faro).
+const DATOS = { edificios: [] };
+const QS = new URLSearchParams(location.search);
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !QS.has('prod');   // pruebas: serve.js simula el servidor
+const PANEL_URL = 'https://script.google.com/macros/s/AKfycbzzuBemb8SB4eq4MgTjWEf9jikImCj8u3DrrH7AKSZMcc_lx3-J2Bxo9oWeV8FgFU20og/exec';
+const FARO_URL = 'https://script.google.com/macros/s/AKfycbwSrI0QTxhe3TLdlf7O0tPvYZrFvM8pzMaMGPyahVaTkIMA8fKr14fib09bcNI2Ud1wCQ/exec';
+const API = LOCAL ? '/api' : PANEL_URL;
+const urlIngreso = clave => LOCAL ? '/api?login=1&edif=' + encodeURIComponent(clave || '') : 'https://accounts.google.com/AccountChooser?hd=nebchile.cl&continue=' + encodeURIComponent(FARO_URL.replace('/macros/s/', '/a/macros/nebchile.cl/s/') + '?paseActivos=1&edif=' + (clave || '') + '__salas3d');   // con varias cuentas de Google en el equipo, obliga a usar la de NEB
+const P0 = { edif: QS.get('edif'), torre: QS.get('torre'), tipo: QS.get('sala') };
+// la credencial llega en el fragmento (no viaja al sitio), se guarda en este navegador y se quita de la dirección
+let RECIEN = false;
+const guardado = { leer: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, poner: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+{ const p = location.hash.match(/(?:^#|&)pase=([A-Za-z0-9]{24,})/), k = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{8,})/);
+  if (p) { RECIEN = true; guardado.poner('salas3d.pase', p[1]); guardado.poner('salas3d.k', ''); } else if (k) { guardado.poner('salas3d.k', k[1]); guardado.poner('salas3d.pase', ''); }
+  if (p || k) history.replaceState(null, '', location.pathname + location.search); }
+addEventListener('hashchange', () => { if (/(pase|k)=/.test(location.hash)) location.reload(); });
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ───────────────────────── Catálogo ─────────────────────────
+// dims = [ancho, fondo, alto] en metros; pared = va adosado a un muro; con = conexiones [circuito, dx, dz]
+const FAM = {
+  CAL: { n: 'Caldera', sala: 'CT', dims: [0.6, 0.5, 1.8], con: [['P_IDA', -0.2, 0.05], ['P_RET', 0.2, 0.05], ['GAS', 0, 0.2]] },
+  BAC: { n: 'Bomba de caldera', sala: 'CT', dims: [0.3, 0.4, 0.55], con: [['P_RET', 0, 0]], color: 0x8e1b1b },
+  ACU: { n: 'Acumulador ACS', sala: 'CT', dims: [0.9, 0.9, 1.8], con: [['ACS', -0.15, 0], ['AF', 0.15, 0]] },
+  BPR: { n: 'Bomba primario', sala: 'CT', dims: [0.35, 0.45, 0.6], con: [['P_IDA', 0, 0]], color: 0xb3261e },
+  BSE: { n: 'Bomba secundario', sala: 'CT', dims: [0.35, 0.45, 0.6], con: [['ACS', 0, 0]], color: 0xc2410c },
+  BRE: { n: 'Bomba recirculación', sala: 'CT', dims: [0.3, 0.4, 0.55], con: [['ACS', 0, 0]], color: 0x9a6b1f },
+  BCA: { n: 'Bomba calefacción', sala: 'CT', dims: [0.35, 0.45, 0.6], con: [['P_IDA', 0, 0]], color: 0x7b1fa2 },
+  IC:  { n: 'Intercambiador', sala: 'CT', dims: [0.45, 0.9, 1.1], con: [['P_IDA', -0.15, 0], ['P_RET', -0.05, 0], ['ACS', 0.05, 0], ['AF', 0.15, 0]] },
+  EES: { n: 'Exp. sanitario', sala: 'CT', dims: [0.45, 0.45, 0.75], con: [['AF', 0, 0]] },
+  EEP: { n: 'Exp. primario', sala: 'CT', dims: [0.5, 0.5, 0.9], con: [['P_RET', 0, 0]] },
+  TCT: { n: 'Tablero calderas', sala: 'CT', dims: [0.8, 0.25, 1.9], pared: true, gab: 1.0 },
+  MGA: { n: 'Medidor de gas', sala: 'CT', dims: [0.4, 0.25, 1.2], pared: true, con: [['GAS', 0, 0]] },
+  MAG: { n: 'Medidor de agua', sala: 'CT', dims: [0.4, 0.25, 1.0], pared: true, con: [['AF', 0, 0]] },
+  CTS: { n: 'Centralita solar', sala: 'CT', dims: [0.35, 0.15, 1.6], pared: true, gab: 0.4 },
+  EXS: { n: 'Estanque solar', sala: 'CT', dims: [0.45, 0.45, 0.8] },
+  BSO: { n: 'Bomba solar', sala: 'CT', dims: [0.3, 0.4, 0.55], color: 0xf9a825 },
+  BIM: { n: 'Bomba impulsión', sala: 'SB', dims: [0.35, 0.35, 1.15], con: [['ASP', -0.1, 0.1], ['IMP', 0.1, 0.1]] },
+  SBP: { n: 'Sistema de presión', sala: 'SB', dims: [1.5, 0.3, 0.7], con: [['IMP', 0, 0]] },
+  VDF: { n: 'Variador', sala: 'SB', dims: [0.3, 0.25, 1.6], pared: true, gab: 0.5 },
+  PLC: { n: 'PLC', sala: 'SB', dims: [0.4, 0.2, 1.6], pared: true, gab: 0.5 },
+  TSB: { n: 'Tablero bombas', sala: 'SB', dims: [0.8, 0.25, 1.9], pared: true, gab: 1.0 },
+  HNE: { n: 'Hidroneumático', sala: 'SB', dims: [0.8, 0.8, 2.0], con: [['IMP', 0, 0]] },
+  EAP: { n: 'Estanque agua potable', sala: 'SB', dims: [3.0, 2.5, 2.2], con: [['ASP', 0, 1.1]] },
+  BSN: { n: 'Bomba sentina', sala: 'SB', dims: [0.3, 0.3, 0.5] },
+  TSN: { n: 'Tablero sentina', sala: 'SB', dims: [0.5, 0.2, 1.7], pared: true, gab: 0.6 },
+  BIN: { n: 'Bomba incendio', sala: 'SB', dims: [1.2, 0.5, 0.7], con: [['ASP', -0.3, 0]] },
+  GE:  { n: 'Grupo electrógeno', sala: '', dims: [2.6, 1.1, 1.6] },
+  AGH: { n: 'Separador hidráulico', sala: 'CT', dims: [0.3, 0.3, 1.4], con: [['P_IDA', -0.08, 0], ['P_RET', 0.08, 0]] },
+  COL: { n: 'Colector', sala: '', dims: [1.6, 0.25, 0.25] },
+  PSO: { n: 'Colectores solares', sala: 'CS', dims: [2.1, 1.0, 0.9] },
+  ABL: { n: 'Filtro / ablandador', sala: '', dims: [0.4, 0.4, 1.4] },
+  TAB: { n: 'Tablero', sala: '', dims: [0.6, 0.22, 1.8], pared: true, gab: 0.8 },
+  PUE: { n: 'Puerta', sala: '', dims: [0.9, 0.08, 2.05], estructura: true },
+  VEN: { n: 'Celosía de ventilación', sala: '', dims: [0.8, 0.06, 0.5], estructura: true },
+  BDC: { n: 'Bomba de calor', sala: 'CT', dims: [1.3, 0.8, 1.7], con: [['P_IDA', -0.2, 0], ['P_RET', 0.2, 0]] },
+  PIL: { n: 'Pilar', sala: '', dims: [0.6, 0.6, 3], estructura: true },
+};
+// circuitos: color, altura bajo el cielo y distancia al muro del fondo del colector
+const CIRC = {
+  GAS:   { n: 'Gas', color: 0xfdd835, dy: 0.25, z: 0.08 },
+  P_IDA: { n: 'Primario ida', color: 0xd32f2f, dy: 0.40, z: 0.18 },
+  P_RET: { n: 'Primario retorno', color: 0x1e63c4, dy: 0.55, z: 0.18 },
+  ACS:   { n: 'ACS', color: 0xef6c00, dy: 0.70, z: 0.36 },
+  AF:    { n: 'Agua fría', color: 0x29b6f6, dy: 0.85, z: 0.36 },
+  ASP:   { n: 'Aspiración', color: 0x26a69a, dy: 0.45, z: 0.18 },
+  IMP:   { n: 'Impulsión', color: 0x29b6f6, dy: 0.65, z: 0.18 },
+  CAL_I: { n: 'Calefacción ida', color: 0xad1457, dy: 0.40, z: 0.5 },
+  CAL_R: { n: 'Calefacción retorno', color: 0x6a1b9a, dy: 0.55, z: 0.5 },
+  SOL:   { n: 'Solar', color: 0xf9a825, dy: 0.3, z: 0.5 },
+  HUM:   { n: 'Evacuación de gases', color: 0xbfc5cb, dy: 0.2, z: 0.3 },
+  INC:   { n: 'Red de incendio', color: 0xc62828, dy: 0.3, z: 0.3 },
+};
+const ESTADOS = { 'On': '#3fbf86', 'On Falla': '#e0a83a', 'Off': '#9aa3ad', 'Off Falla': '#ef6a55', 'Ausente': '#b195f0' };
+
+// litros desde el modelo ("5.000 L", "AV 100", "500 L 16 bar")
+function litros(txt) {
+  const s = String(txt || '');
+  let m = s.match(/(\d{1,3}(?:[.\s]\d{3})+|\d+)\s*(?:l|lt|lts|litros)\b/i) || s.match(/\b(?:AV|RV|AFE|AS|DV|plusvarem)\s*(\d{2,5})\b/i);
+  return m ? +m[1].replace(/[.\s]/g, '') : 0;
+}
+function dimsEstanque(L, k, hMax) { // k = alto/diámetro
+  const V = L / 1000; let d = Math.cbrt(V / (0.9 * Math.PI / 4 * k)), h = d * k;
+  if (h > hMax) { h = hMax; d = Math.sqrt(V / (0.9 * Math.PI / 4 * h)); }
+  d = Math.round(d * 20) / 20; h = Math.round(h * 20) / 20;
+  return [d, d, h];
+}
+function dimsDe(fam, texto) {
+  const L = litros(texto);
+  if (L && fam === 'ACU') return dimsEstanque(L, 2, 2.4);
+  if (L && fam === 'HNE') return dimsEstanque(L, 2.2, 2.4);
+  if (L && (fam === 'EES' || fam === 'EEP' || fam === 'EXS')) return dimsEstanque(L, 1.6, 2.0);
+  return FAM[fam].dims.slice();
+}
+
+// ───────────────────────── Escena ─────────────────────────
+const main = document.querySelector('main');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// La sala está quieta: las sombras se calculan solo cuando algo cambia, y la imagen se redibuja solo si se mueve la cámara o cambia algo.
+renderer.shadowMap.autoUpdate = false;
+let pintar = true, pulsoHasta = 0;
+const cambio3d = () => { pintar = true; renderer.shadowMap.needsUpdate = true; };
+main.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x101214);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.09; controls.rotateSpeed = 0.75; controls.screenSpacePanning = true; controls.minDistance = 0.6; controls.maxPolarAngle = Math.PI / 2 - 0.02;
+// reflejos de ambiente (dan brillo real al acero, la pintura y los estanques) y curva de color de cámara
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55; } catch (e) {}
+scene.add(new THREE.HemisphereLight(0xffffff, 0x556070, 0.9));
+const sol = new THREE.DirectionalLight(0xffffff, 1.5);
+sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); scene.add(sol, sol.target);
+
+const gRecinto = new THREE.Group(), gItems = new THREE.Group(), gTubos = new THREE.Group(), gEstados = new THREE.Group(), gTecho = new THREE.Group();
+gTecho.visible = false;   // cielo y luminarias: solo en el recorrido en primera persona
+scene.add(gRecinto, gItems, gTubos, gEstados, gTecho);
+const marco = new THREE.BoxHelper(new THREE.Object3D(), 0xe6c02a); marco.visible = false; scene.add(marco);
+
+const mats = {};
+const M = (color, extra) => { const k = color + JSON.stringify(extra || ''); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.6, metalness: 0.15 }, extra))); };
+const ACERO = () => M(0xb8c0c8, { metalness: 0.7, roughness: 0.35 }), GRIS = () => M(0x6b7684), OSCURO = () => M(0x20262e);
+function sombra(m) { m.castShadow = true; m.receiveShadow = true; return m; }
+function box(g, w, h, d, mat, x = 0, y = 0, z = 0) { const m = sombra(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)); m.position.set(x, y + h / 2, z); g.add(m); return m; }
+function cyl(g, r, h, mat, x = 0, y = 0, z = 0, eje = 'y') { // y = base si es vertical; centro si es horizontal
+  const m = sombra(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), mat));
+  if (eje === 'x') m.rotation.z = Math.PI / 2; if (eje === 'z') m.rotation.x = Math.PI / 2;
+  m.position.set(x, eje === 'y' ? y + h / 2 : y, z); g.add(m); return m;
+}
+function esf(g, r, mat, x, y, z, sy = 1) { const m = sombra(new THREE.Mesh(new THREE.SphereGeometry(r, 28, 18), mat)); m.scale.y = sy; m.position.set(x, y, z); g.add(m); return m; }
+function capsula(g, r, h, mat, base = 0) { // estanque vertical con fondos abombados
+  const c = r * 0.45; cyl(g, r, h - 2 * c, mat, 0, base + c, 0); esf(g, r, mat, 0, base + c, 0, 0.45); esf(g, r, mat, 0, base + h - c, 0, 0.45);
+}
+/** Une en una sola malla todas las piezas del grupo que comparten material: se ve igual y cuesta mucho menos dibujarla. */
+function compactar(g) {
+  g.updateMatrixWorld(true);
+  const inv = g.matrixWorld.clone().invert(), por = new Map(), quedan = [];
+  g.traverse(o => {
+    if (o === g || o.isGroup) return;
+    if (!o.isMesh || o.name || Array.isArray(o.material) || !o.geometry.index) { quedan.push(o); return; }
+    const k = [o.material.uuid, o.castShadow, o.receiveShadow, Object.keys(o.geometry.attributes).sort()].join('|');
+    if (!por.has(k)) por.set(k, []); por.get(k).push(o);
+  });
+  const nuevas = [];
+  for (const ms of por.values()) {
+    const m4 = new THREE.Matrix4(), gs = ms.map(o => o.geometry.clone().applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld)));
+    const u = gs.length > 1 ? mergeGeometries(gs, false) : gs[0]; if (!u) { gs.forEach(x => x.dispose()); quedan.push(...ms); continue; }
+    if (gs.length > 1) gs.forEach(x => x.dispose());
+    const m = new THREE.Mesh(u, ms[0].material); m.castShadow = ms[0].castShadow; m.receiveShadow = ms[0].receiveShadow; nuevas.push(m); ms.forEach(o => o.geometry.dispose());
+  }
+  quedan.forEach(o => { const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld); o.removeFromParent(); m.decompose(o.position, o.quaternion, o.scale); });
+  g.clear(); if (nuevas.length + quedan.length) g.add(...nuevas, ...quedan);
+}
+function patas(g, r, h) { for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; cyl(g, 0.03, h, GRIS(), Math.cos(a) * r * 0.75, 0, Math.sin(a) * r * 0.75); } }
+
+// ───────────────────────── Texturas dibujadas ─────────────────────────
+// Todo se pinta en un lienzo (no se usan fotos de catálogo de los fabricantes): hormigón, muros, y el frente de calderas
+// y tableros con el nombre de la marca y el modelo del inventario. Las fotos reales de cada equipo vienen de las OT de NEB.
+const texs = {};
+function lienzo(k, w, h, pintar) {
+  if (texs[k]) return texs[k];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return texs[k] = t;
+}
+function repetida(tex, rx, ry) { const t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, rx), Math.max(1, ry)); t.needsUpdate = true; return t; }
+function ruido(g, w, h, n, base, var_, alfa) { for (let i = 0; i < n; i++) { const v = base + Math.random() * var_ | 0; g.fillStyle = `rgba(${v},${v},${v + 3},${alfa})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.5, 1 + Math.random() * 2.5); } }
+const texPiso = () => lienzo('piso', 512, 512, (g, w, h) => {
+  g.fillStyle = '#7f868d'; g.fillRect(0, 0, w, h); ruido(g, w, h, 22000, 95, 90, 0.14);
+  for (let i = 0; i < 5; i++) { g.strokeStyle = 'rgba(40,44,48,.22)'; g.lineWidth = 0.8; g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (Math.random() - 0.5) * 70; y += Math.random() * 45; g.lineTo(x, y); } g.stroke(); }   // fisuras finas
+  for (let i = 0; i < 4; i++) { const x = Math.random() * w, y = Math.random() * h, r = 18 + Math.random() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(38,34,30,.28)'); gr.addColorStop(1, 'rgba(38,34,30,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }   // manchas de agua y óxido
+  for (let i = 0; i < 14; i++) { const x = Math.random() * w, y = Math.random() * h, r = 30 + Math.random() * 90, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${i % 3 ? 60 : 170},${i % 3 ? 64 : 172},${i % 3 ? 70 : 176},.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  g.strokeStyle = 'rgba(52,56,62,.55)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+});
+const texMuro = () => lienzo('muro', 512, 512, (g, w, h) => {
+  g.fillStyle = '#dfe2e5'; g.fillRect(0, 0, w, h); ruido(g, w, h, 5000, 190, 50, 0.12);
+  for (let i = 0; i < 9; i++) { const x = Math.random() * w, a = 60 + Math.random() * 260, y = Math.random() * (h - a), gr = g.createLinearGradient(0, y, 0, y + a); gr.addColorStop(0, 'rgba(120,125,130,.10)'); gr.addColorStop(1, 'rgba(120,125,130,0)'); g.fillStyle = gr; g.fillRect(x, y, 5 + Math.random() * 14, a); }
+  g.fillStyle = '#8e959c'; g.fillRect(0, h * 0.955, w, h * 0.045); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h * 0.955, w, 2);
+});
+function caja(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// marca → [nombre en el frente, color del logotipo, color del panel de mando]
+const MARCAS = [[/baxi/i, 'BAXI', '#1d2f6f', '#3b4048'], [/bosch/i, 'BOSCH', '#d50c1f', '#15181c'], [/immergas/i, 'IMMERGAS', '#0b5cab', '#8f979f'],
+  [/italtherm/i, 'ITALTHERM', '#c8102e', '#2c3138'], [/ariston/i, 'ARISTON', '#c8102e', '#2c3138'], [/sime/i, 'Sime', '#d50c1f', '#30353c'],
+  [/ivar/i, 'IVAR', '#00529b', '#30353c'], [/winter/i, 'WINTER', '#1d2f6f', '#30353c'], [/biklim/i, 'BIKLIM', '#c8102e', '#30353c']];
+// Catálogo por marca y serie (datos/catalogo.js): manuales y fichas del fabricante, color real, tipo constructivo y medidas.
+const CATALOGO = (window.SALAS_CATALOGO || []).map(c => { try { return Object.assign({}, c, { re: new RegExp(c.patron, 'i'), ma: String(c.marca || '').toLowerCase() }); } catch (e) { return null; } }).filter(Boolean);
+const catMemo = new Map();
+function cat(it) {
+  if (!it.marca && it.codigo) { const q = activo(it.codigo); if (q && q.ma) { it.marca = q.ma; if (!it.modelo) it.modelo = q.mo || ''; } }   // sala levantada: marca y modelo del inventario
+  const k = it.fam + '|' + it.marca + '|' + it.modelo; if (catMemo.has(k)) return catMemo.get(k);
+  const ma = String(it.marca || '').toLowerCase(), txt = String(it.modelo || '') + ' ' + String(it.nombre || '');
+  const r = !ma ? null : CATALOGO.find(c => (ma === c.ma || (c.ma.length > 2 && ma.includes(c.ma)) || (ma.length > 2 && c.ma.includes(ma))) && (!c.familias || c.familias.includes(it.fam)) && c.re.test(txt))
+    || CATALOGO.find(c => (ma === c.ma || (c.ma.length > 2 && ma.includes(c.ma)) || (ma.length > 2 && c.ma.includes(ma))) && (!c.familias || c.familias.includes(it.fam)) && c.generico) || null;
+  catMemo.set(k, r); return r;
+}
+const hexN = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? parseInt(s.slice(1), 16) : null;
+/** Color real del equipo: el que se puso a mano; si no, el del catálogo de la serie; si no, el habitual. */
+const tono = (it, def) => { if (it.color != null) return it.color; const c = cat(it), n = c && hexN(c.color); return n != null ? n : def; };
+function colorCaldera(it) {      // carcasa: las Bosch Condens de sala son negras; casi todas las demás, blancas
+  cat(it);
+  return tono(it, /bosch|buderus/i.test(it.marca || '') ? 0x1b1e22 : /navien/i.test(it.marca || '') ? 0xd9dcdf : 0xf2f4f6);
+}
+function texCaldera(it) {
+  const m = MARCAS.find(x => x[0].test(it.marca || '')) || [0, String(it.marca || '').toUpperCase().slice(0, 12), '#3a424c', '#30353c'];
+  const mod = String(it.modelo || '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim().slice(0, 26);
+  const cu = colorCaldera(it), R = cu >> 16, G = cu >> 8 & 255, B = cu & 255, oscura = (R * 0.3 + G * 0.59 + B * 0.11) < 110, c0 = cat(it), panel = (c0 && c0.panel) || (oscura ? '#0c0e10' : m[3]);
+  const mz = (k) => `rgb(${Math.min(255, R * k | 0)},${Math.min(255, G * k | 0)},${Math.min(255, B * k | 0)})`;
+  const logo = oscura ? '#e8eaed' : m[2];
+  return lienzo('cal|' + m[1] + '|' + mod + '|' + cu + '|' + panel, 256, 400, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, mz(oscura ? 0.8 : 0.95)); gr.addColorStop(0.12, mz(oscura ? 1.25 : 1.02)); gr.addColorStop(0.88, mz(oscura ? 1.25 : 1.02)); gr.addColorStop(1, mz(oscura ? 0.75 : 0.92));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    if (oscura) { const br = g.createLinearGradient(0, 0, w, h); br.addColorStop(0.3, 'rgba(255,255,255,0)'); br.addColorStop(0.5, 'rgba(255,255,255,.07)'); br.addColorStop(0.7, 'rgba(255,255,255,0)'); g.fillStyle = br; g.fillRect(0, 0, w, h); }
+    g.strokeStyle = oscura ? 'rgba(160,168,178,.35)' : 'rgba(90,96,104,.35)'; g.lineWidth = 2; caja(g, 3, 3, w - 6, h - 6, 10); g.stroke();
+    g.fillStyle = panel; caja(g, 14, h * 0.76, w - 28, h * 0.17, 8); g.fill();                                  // panel de mando
+    if (oscura) { g.strokeStyle = 'rgba(200,205,212,.4)'; g.lineWidth = 1.5; g.stroke(); }
+    g.fillStyle = '#06130d'; caja(g, w / 2 - 44, h * 0.785, 88, h * 0.075, 4); g.fill();
+    g.fillStyle = '#48e39a'; g.font = 'bold 22px Montserrat, Arial'; g.textAlign = 'center'; g.fillText('65°C', w / 2, h * 0.842);
+    [[34, 0], [w - 34, 0]].forEach(([x]) => { g.fillStyle = '#c9ced4'; g.beginPath(); g.arc(x, h * 0.845, 11, 0, 7); g.fill(); g.fillStyle = '#6d747c'; g.fillRect(x - 1.5, h * 0.845 - 10, 3, 10); });
+    g.fillStyle = '#e8eaed'; [0, 1, 2].forEach(i => g.fillRect(w / 2 - 30 + i * 24, h * 0.9, 14, 6));
+    if (m[1]) { g.fillStyle = logo; g.font = 'bold 30px Montserrat, Arial'; g.fillText(m[1], w / 2, h * 0.62); }
+    if (mod) { g.fillStyle = oscura ? '#aab1b9' : '#7b838c'; g.font = '13px Montserrat, Arial'; g.fillText(mod, w / 2, h * 0.67); }
+    g.fillStyle = oscura ? 'rgba(220,224,228,.5)' : 'rgba(40,44,50,.5)'; g.font = '10px Arial'; g.fillText(it.codigo ? corto(it.codigo) : '', w / 2, h * 0.975);
+  });
+}
+function texTablero(nombre, color) {
+  const txt = String(nombre || 'TABLERO').toUpperCase().slice(0, 24), oscuro = color < 0x808080;
+  return lienzo('tab|' + txt + '|' + color, 256, 512, (g, w, h) => {
+    g.fillStyle = oscuro ? '#3b4654' : '#d7dbe0'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = oscuro ? '#252c36' : '#9aa1a9'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#f4f4f0'; g.fillRect(w / 2 - 92, 40, 184, 44); g.strokeStyle = '#30353c'; g.lineWidth = 1.5; g.strokeRect(w / 2 - 92, 40, 184, 44);
+    g.fillStyle = '#16191d'; g.font = 'bold 15px Montserrat, Arial'; g.textAlign = 'center';
+    const pal = txt.split(' '), l1 = [], l2 = []; pal.forEach(p => ((l1.join(' ') + ' ' + p).length <= 17 && !l2.length ? l1 : l2).push(p));
+    g.fillText(l1.join(' '), w / 2, l2.length ? 59 : 68); if (l2.length) g.fillText(l2.join(' ').slice(0, 18), w / 2, 77);
+    ['#2ecc71', '#e74c3c', '#f1c40f'].forEach((c, i) => { g.fillStyle = '#20252b'; g.beginPath(); g.arc(w / 2 + (i - 1) * 46, 130, 13, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(w / 2 + (i - 1) * 46, 130, 9, 0, 7); g.fill(); });
+    [0, 1, 2, 3].forEach(i => { g.fillStyle = '#20252b'; g.fillRect(40 + i * 48, 170, 30, 30); g.fillStyle = '#c9ced4'; g.beginPath(); g.arc(55 + i * 48, 185, 9, 0, 7); g.fill(); });
+    g.fillStyle = '#f1c40f'; g.beginPath(); g.moveTo(w / 2, 330); g.lineTo(w / 2 + 30, 382); g.lineTo(w / 2 - 30, 382); g.closePath(); g.fill();
+    g.fillStyle = '#16191d'; g.font = 'bold 30px Arial'; g.fillText('⚡', w / 2, 376);
+  });
+}
+const matsTex = {};
+function plano(g, w, h, tex, x, y, z) {
+  const mat = matsTex[tex.uuid] || (matsTex[tex.uuid] = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.05 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); g.add(m); return m;
+}
+/** Placa con marca y capacidad en el frente de un estanque. */
+function placa(g, it, r, y) {
+  const a = String(it.marca || '').toUpperCase().slice(0, 14), b = String(it.modelo || '').slice(0, 18); if (!a && !b) return;
+  const tex = lienzo('placa|' + a + '|' + b, 256, 128, (c, w, h) => { c.fillStyle = '#f1f2f0'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2b3036'; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#16191d'; c.textAlign = 'center'; c.font = 'bold 34px Montserrat, Arial'; c.fillText(a, w / 2, 56); c.font = '22px Montserrat, Arial'; c.fillText(b, w / 2, 96); });
+  plano(g, Math.min(0.36, r * 0.8), Math.min(0.18, r * 0.4), tex, 0, y, r + 0.004);
+}
+
+// Color habitual de cada marca de bombas: [marca, circuladora en línea, motor, caja de bornes]
+const MARCA_BOMBA = [[/wilo/, 0x009c82, 0x009c82, 0x20262e], [/grundfos/, 0xb3261e, 0x30343a, 0xb3261e], [/dab/, 0x2c5f9e, 0x1d4f91, 0x20262e],
+  [/pedrollo/, 0x0b4ea2, 0x0b4ea2, 0x20262e], [/ebara/, 0x1b5fa8, 0x1b5fa8, 0x20262e], [/lowara|xylem/, 0x1c3f7a, 0x1c3f7a, 0x20262e],
+  [/salmson/, 0xe8541a, 0xe8541a, 0x20262e], [/ksb/, 0x1e63c4, 0x1e63c4, 0x20262e], [/calpeda/, 0x0a7d4f, 0x0a7d4f, 0x20262e],
+  [/biral|speroni|rowa/, 0xc62828, 0xc62828, 0x20262e], [/vogt|taco/, 0x1f7a4d, 0x1f7a4d, 0x20262e], [/espa|halm|saer/, 0x5d6672, 0x5d6672, 0x20262e],
+  [/leo|saci|pentax|reggio|franklin|koslan|cnp|shimge|aquastrong|bestflow|barnes|goulds|pentair|foras|matra/, 0x1e63c4, 0x1e63c4, 0x20262e]];
+function colorBomba(it, parte) {   // parte: 0 circuladora, 1 motor, 2 caja de bornes
+  const m = MARCA_BOMBA.find(x => x[0].test((it.marca || '').toLowerCase()));
+  if (parte === 2) return m ? m[3] : 0x20262e;
+  if (it.color != null) return it.color;
+  const c = cat(it), n = c && hexN(c.color); if (n != null) return n;
+  return m ? m[parte ? 2 : 1] : (FAM[it.fam].color || 0x1e63c4);
+}
+/** Tipo constructivo de la bomba, por su modelo: 'linea' (circuladora de rotor húmedo), 'inline' (en línea con motor vertical),
+ *  'vertical' (multietapa vertical), 'base' (monoblock horizontal sobre base). `forma` en el equipo lo fuerza. */
+function formaBomba(it) {
+  if (it.forma) return it.forma;
+  const c0 = cat(it); if (c0 && /^(linea|inline|base|vertical)$/.test(c0.forma || '')) return c0.forma;
+  const t =((it.marca || '') + ' ' + (it.modelo || '')).toLowerCase();
+  if (/stratos|yonos|top-?[sz]|star-?[rz]|\bups?\b|\bupe\b|magna|alpha|evoplus|evotron|evosta|\b[bd][pm]h\b|\bvs?a\b|siriux|priux|\bnyl\b|\bego\b|\bpara\b|circulador/.test(t)) return 'linea';
+  if (/\bcr[ne]?\b|\bcr[ne]? ?\d|\bmvi|helix|multi-?v|\bnkv|\bkve?\b|e-?sv|\d+sv\d|\bevm|\bmxv|\bdpv|movitec|\bvm\b|\bmk\b|vertical|multietapa/.test(t)) return 'vertical';
+  if (/\bipl|\bil\b|\bil ?\d|\btpe?\b|\btpe? ?\d|\bklp|\bklm|\bdkl|\bcp ?g?\b|\bcm-?g|\bdcp|etaline|\blps|\bflc?\b|\bnri?\b|in-?line|en l[ií]nea/.test(t)) return 'inline';
+  if (/\bcp ?\d|\bcm ?\d|\bnm\b|\bk ?\d\d|monoblock|centr[ií]fuga|\bfhe|\b3m\b|\bmd\b/.test(t)) return 'base';
+  return it.fam === 'BIM' ? 'vertical' : (it.fam === 'BAC' || it.fam === 'BRE' || it.fam === 'BSO' || it.h < 0.42) ? 'linea' : 'inline';
+}
+function bomba(g, w, d, h, it) {
+  const f = formaBomba(it), cm = M(colorBomba(it, 1), { roughness: 0.5 }), cb = M(colorBomba(it, 2)), hierro = M(0x3d444d, { roughness: 0.7 });
+  if (f === 'linea') {            // circuladora montada en la cañería: cuerpo de hierro, motor hacia el frente y caja de control
+    const c = M(colorBomba(it, 0), { roughness: 0.5 }), r = Math.min(w, h, 0.5) * 0.3, yc = h * 0.55;
+    cyl(g, r * 0.3, h, ACERO(), 0, 0, -d * 0.15);
+    [-1, 1].forEach(s => cyl(g, r * 0.55, 0.025, hierro, 0, yc + s * r * 1.1, -d * 0.15));
+    cyl(g, r * 0.8, r * 1.3, hierro, 0, yc, -d * 0.15, 'z');
+    cyl(g, r, Math.max(0.08, d * 0.5), c, 0, yc, d * 0.12, 'z');
+    box(g, r * 1.5, r * 1.3, r * 0.5, cb, 0, yc - r * 0.65, d * 0.12 + Math.max(0.08, d * 0.5) / 2);
+  } else if (f === 'vertical') {  // multietapa vertical: camisa de acero inoxidable, linterna y motor arriba
+    const r = Math.min(w, d) * 0.3;
+    box(g, w * 0.9, 0.05, d * 0.9, hierro);
+    cyl(g, r * 1.25, h * 0.1, hierro, 0, 0.05, 0);
+    cyl(g, r * 0.5, w * 1.15, hierro, 0, 0.05 + h * 0.05, 0, 'x'); [-1, 1].forEach(s => cyl(g, r * 0.85, 0.03, hierro, s * w * 0.56, 0.05 + h * 0.05, 0, 'x'));
+    cyl(g, r, h * 0.42, ACERO(), 0, 0.05 + h * 0.1, 0);
+    cyl(g, r * 1.1, h * 0.08, hierro, 0, 0.05 + h * 0.52, 0);
+    cyl(g, r * 1.25, h * 0.3, cm, 0, 0.05 + h * 0.6, 0); cyl(g, r * 1.3, h * 0.04, OSCURO(), 0, 0.05 + h * 0.9, 0);
+    box(g, r * 0.9, h * 0.1, r * 0.6, cb, 0, 0.05 + h * 0.68, r * 1.3);
+  } else if (f === 'base') {      // monoblock horizontal sobre base
+    const r = Math.min(w, h) * 0.3, yc = 0.08 + r * 1.15;
+    box(g, w * 0.85, 0.08, d * 0.95, hierro);
+    cyl(g, r * 1.15, d * 0.2, hierro, 0, yc, -d * 0.32, 'z'); cyl(g, r * 0.45, d * 0.12, hierro, 0, yc, -d * 0.46, 'z');
+    cyl(g, r * 0.4, h - yc, hierro, 0, yc, -d * 0.32); cyl(g, r * 0.65, 0.03, hierro, 0, h - 0.03, -d * 0.32);
+    cyl(g, r, d * 0.5, cm, 0, yc, d * 0.05, 'z'); cyl(g, r * 1.05, d * 0.06, OSCURO(), 0, yc, d * 0.33, 'z');
+    box(g, r * 0.9, r * 0.5, r * 1.1, cb, 0, yc + r * 0.85, d * 0.05);
+    [-1, 1].forEach(s => box(g, 0.04, yc - r * 0.5, d * 0.3, hierro, s * r * 0.7, 0.08, d * 0.05));
+  } else {                        // en línea: voluta abajo con bridas a los lados, motor vertical arriba
+    const r = Math.min(w, d) * 0.34, yv = h * 0.2;
+    cyl(g, r * 0.55, h * 0.12, hierro, 0, 0, 0);
+    cyl(g, r * 0.5, w * 1.05, hierro, 0, yv, 0, 'x'); [-1, 1].forEach(s => cyl(g, r * 0.85, 0.03, hierro, s * w * 0.51, yv, 0, 'x'));
+    cyl(g, r * 1.2, h * 0.2, hierro, 0, yv - h * 0.1, 0);
+    cyl(g, r * 0.7, h * 0.12, ACERO(), 0, h * 0.3, 0);
+    cyl(g, r, h * 0.48, cm, 0, h * 0.42, 0); cyl(g, r * 1.05, h * 0.07, OSCURO(), 0, h * 0.9, 0);
+    box(g, r * 0.9, h * 0.14, r * 0.6, cb, 0, h * 0.5, r * 1.05);
+  }
+}
+function tablero(g, w, d, h, alto, color = 0xc9ced6, it) {
+  const y0 = h - alto, zt = -d / 2;
+  box(g, w, alto, d, M(color), 0, y0, 0);
+  plano(g, w * 0.96, alto * 0.97, texTablero(it ? it.nombre : '', color), 0, y0 + alto / 2, d / 2 + 0.004);
+  box(g, 0.02, 0.1, 0.02, OSCURO(), w * 0.4, y0 + alto * 0.45, d / 2 + 0.012);
+  cyl(g, 0.025, y0, GRIS(), 0, 0, zt + 0.04);
+}
+const CONSTRUIR = {
+  CAL(g, w, d, h, it, sala) {
+    const fr = texCaldera(it);
+    if (it.variante === 'colgada') {
+      box(g, w, h, d, M(colorCaldera(it), { roughness: 0.35, metalness: 0.25 })); plano(g, w * 0.985, h * 0.985, fr, 0, h / 2, d / 2 + 0.003);
+      [-0.2, -0.07, 0.07, 0.2].forEach((x, i) => cyl(g, 0.018, 0.22, i === 1 ? M(0xfdd835) : M(0xb87333, { metalness: 0.6 }), x, -0.22, 0));
+    } else if (it.variante === 'pie') {
+      box(g, w, 0.05, d, OSCURO()); box(g, w, h * 0.95, d, M(colorCaldera(it), { roughness: 0.4, metalness: 0.25 }), 0, 0.05, 0);
+      if (it.quemador) { box(g, w * 0.42, h * 0.3, 0.3, M(it.quemador === true ? 0xc62828 : it.quemador), 0, h * 0.18, d / 2 + 0.15); cyl(g, 0.07, 0.12, OSCURO(), 0, h * 0.33, d / 2 + 0.36, 'z'); box(g, w * 0.5, h * 0.12, 0.02, OSCURO(), 0, h * 0.72, d / 2 + 0.012); }
+      else plano(g, w * 0.97, h * 0.9, fr, 0, 0.05 + h * 0.475, d / 2 + 0.003);
+    } else { // mural sobre bastidor
+      [-1, 1].forEach(s => box(g, 0.05, h, 0.05, GRIS(), s * (w / 2 - 0.03), 0, -d / 2 + 0.04));
+      box(g, w, 0.05, 0.05, GRIS(), 0, h * 0.45, -d / 2 + 0.04);
+      const hb = h * 0.5, yb = h - hb;
+      box(g, w * 0.9, hb, d * 0.8, M(colorCaldera(it), { roughness: 0.35, metalness: 0.25 }), 0, yb, 0.02); plano(g, w * 0.89, hb * 0.985, fr, 0, yb + hb / 2, 0.02 + d * 0.4 + 0.003);
+      [-0.2, -0.07, 0.07, 0.2].forEach((x, i) => cyl(g, 0.018, 0.25, i === 1 ? M(0xfdd835) : M(0xb87333, { metalness: 0.6 }), x, yb - 0.25, 0));
+    }
+    if (it.chimenea !== false) cyl(g, 0.06, Math.max(0.1, sala.alto - (it.elev || 0) - h), M(0xdfe3e8, { metalness: 0.5 }), 0, h, -d * 0.1);
+  },
+  ACU(g, w, d, h, it) {
+    if (it.variante === 'horizontal') {   // acumulador acostado sobre dos cunas: eje a lo ancho
+      const r = Math.min(d, h) / 2 * 0.94, mat = M(tono(it, 0xe9e4d6), { roughness: 0.85 }), L = Math.max(0.1, w - 2 * r);
+      const c = new THREE.Mesh(new THREE.CapsuleGeometry(r, L, 8, 24), mat); c.rotation.z = Math.PI / 2; c.position.set(0, h - r, 0); g.add(sombra(c));
+      [-1, 1].forEach(s => box(g, 0.1, Math.max(0.05, h - 2 * r + r * 0.35), d * 0.8, OSCURO(), s * w * 0.28, 0, 0));
+      cyl(g, Math.min(0.22, r * 0.3), 0.08, OSCURO(), w / 2 - 0.04, h - r, 0, 'x'); cyl(g, 0.05, 0.08, ACERO(), 0, h - 0.02, 0); return;
+    }
+    const r = Math.min(w, d) / 2; cyl(g, r * 0.97, 0.16, OSCURO(), 0, 0, 0); capsula(g, r, h - 0.1, M(tono(it, 0xe9e4d6), { roughness: 0.85 }), 0.1); cyl(g, Math.min(0.22, r * 0.3), 0.08, OSCURO(), 0, h * 0.2, r, 'z'); cyl(g, 0.05, 0.03, M(0xf5f5f5), r * 0.35, h * 0.5, r * 0.94, 'z'); cyl(g, 0.05, 0.08, ACERO(), 0, h - 0.02, 0); placa(g, it, r, h * 0.62); },
+  IC(g, w, d, h) {
+    const az = M(0x1e4f9c);
+    box(g, w, h * 0.85, 0.05, az, 0, 0.12, d * 0.42); box(g, w, h * 0.85, 0.05, az, 0, 0.12, -d * 0.42);
+    box(g, w * 0.8, h * 0.72, d * 0.78, ACERO(), 0, 0.18, 0);
+    [-1, 1].forEach(s => { cyl(g, 0.02, d, ACERO(), s * w * 0.42, h * 0.9, 0, 'z'); box(g, 0.06, 0.12, d * 0.95, GRIS(), s * w * 0.3, 0, 0); });
+    [[-1, 0.78], [1, 0.78], [-1, 0.3], [1, 0.3]].forEach(([s, k]) => cyl(g, 0.05, 0.12, ACERO(), s * w * 0.2, h * k, d * 0.48, 'z'));
+  },
+  EEP(g, w, d, h, it) { const r = w / 2; patas(g, r, 0.12); capsula(g, r, h - 0.1, M(tono(it, 0xc62828)), 0.1); },
+  EXS(g, w, d, h, it) { const r = w / 2; patas(g, r, 0.12); capsula(g, r, h - 0.1, M(tono(it, 0xc62828)), 0.1); },
+  AGH(g, w, d, h, it) { const r = Math.min(w, d) / 2, m = M(tono(it, 0x2b3038), { roughness: 0.8 }); cyl(g, 0.03, h * 0.12, GRIS(), 0, 0, 0); capsula(g, r, h * 0.88, m, h * 0.12); [0.3, 0.8].forEach(k => [-1, 1].forEach(s => cyl(g, r * 0.4, r * 0.9, ACERO(), s * r * 1.2, h * k, 0, 'x'))); cyl(g, 0.02, 0.08, ACERO(), 0, h - 0.01, 0); },
+  COL(g, w, d, h, it) { const r = Math.min(d, h) / 2, m = M(tono(it, 0x2b3038), { roughness: 0.8 }), n = Math.max(2, Math.round(w / 0.4)); cyl(g, r, w, m, 0, r, 0, 'x'); [-1, 1].forEach(s => esf(g, r, m, s * w / 2, r, 0)); for (let i = 0; i < n; i++) cyl(g, r * 0.35, r * 0.7, ACERO(), -w / 2 + w * (i + 0.5) / n, r * 2 - 0.02, 0); },
+  ABL(g, w, d, h, it) { const r = Math.min(w, d) / 2; cyl(g, r * 0.9, 0.05, OSCURO(), 0, 0, 0); capsula(g, r, h * 0.86, M(tono(it, 0x1e5aa8), { roughness: 0.5 }), 0.03); box(g, r * 1.1, h * 0.12, r * 1.1, OSCURO(), 0, h * 0.88, 0); },
+  PUE(g, w, d, h, it) { box(g, w + 0.12, h + 0.06, d * 0.6, M(0x5d6672)); box(g, w, h, d, M(tono(it, 0x8a929b), { metalness: 0.4, roughness: 0.5 }), 0, 0, 0.01); box(g, 0.03, 0.14, 0.05, ACERO(), w * 0.38, h * 0.48, d / 2 + 0.03); },
+  VEN(g, w, d, h) { box(g, w, h, d, M(0x5d6672)); const n = Math.max(3, Math.round(h / 0.07)); for (let i = 0; i < n; i++) box(g, w * 0.92, 0.012, d * 1.3, ACERO(), 0, h * (i + 0.5) / n, 0); },
+  EES(g, w, d, h, it) { const r = w / 2; patas(g, r, 0.12); capsula(g, r, h - 0.1, M(tono(it, 0xe8eef5)), 0.1); if (it.color == null) cyl(g, r * 1.01, 0.06, M(0x1e63c4), 0, h * 0.55, 0); },
+  PSO(g, w, d, h, it) {   // batería de colectores planos inclinados: it.n colectores a lo ancho; la cara de vidrio mira hacia -z local
+    const n = Math.max(1, it.n || Math.round(w / 2.1)), h0 = 0.25, L = Math.hypot(d, h - h0), ang = Math.atan2(h - h0, d);
+    const vid = new THREE.MeshStandardMaterial({ color: tono(it, 0x16233f), roughness: 0.12, metalness: 0.75 }), marco = M(0xa9b0b8, { metalness: 0.7, roughness: 0.4 });
+    const pan = new THREE.Group(); pan.position.set(0, (h + h0) / 2, 0); pan.rotation.x = -ang; g.add(pan);
+    for (let i = 0; i < n; i++) { const cw = w / n, x = -w / 2 + cw * (i + 0.5);
+      const a = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.02, 0.08, L), marco); a.position.set(x, 0, 0); pan.add(sombra(a));
+      const v = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.1, 0.01, L - 0.08), vid); v.position.set(x, 0.042, 0); pan.add(v); }
+    const np = Math.max(2, Math.round(w / 2.1) + 1);
+    for (let i = 0; i < np; i++) { const x = -w / 2 + 0.1 + (w - 0.2) * i / (np - 1); box(g, 0.04, h - 0.06, 0.04, marco, x, 0, d / 2 - 0.05); box(g, 0.04, h0 - 0.04, 0.04, marco, x, 0, -d / 2 + 0.05); box(g, 0.04, 0.03, d, marco, x, 0, 0); }
+    cyl(g, 0.02, w, M(0x23272e), 0, h - 0.02, d / 2 - 0.02, 'x'); cyl(g, 0.02, w, M(0x23272e), 0, h0 + 0.02, -d / 2 + 0.02, 'x');
+  },
+  HNE(g, w, d, h, it) {
+    if (it.variante === 'horizontal') {   // estanque acostado: eje a lo ancho, sobre dos cunas
+      const r = Math.min(d, h) / 2 * 0.94, mat = M(tono(it, 0x1e5aa8), { roughness: 0.45 }), L = Math.max(0.1, w - 2 * r * 0.55);
+      const c = new THREE.Mesh(new THREE.CapsuleGeometry(r, L, 8, 20), mat); c.rotation.z = Math.PI / 2; c.position.set(0, h - r, 0); g.add(sombra(c));
+      [-1, 1].forEach(s => box(g, 0.06, Math.max(0.03, h - 2 * r + r * 0.3), d * 0.8, OSCURO(), s * w * 0.28, 0, 0));
+      cyl(g, 0.03, 0.08, ACERO(), w / 2 - 0.02, h - r, 0, 'x'); return;
+    }
+    const r = w / 2; patas(g, r, 0.14); capsula(g, r, h - 0.12, M(tono(it, 0x1e5aa8)), 0.12); cyl(g, 0.04, 0.1, ACERO(), 0, h - 0.03, 0); },
+  MGA(g, w, d, h) { cyl(g, 0.025, h, M(0xfdd835), -0.1, 0, 0); cyl(g, 0.025, h, M(0xfdd835), 0.1, 0, 0); box(g, 0.3, 0.3, 0.18, M(0x9aa3ad, { metalness: 0.5 }), 0, h * 0.6, 0); box(g, 0.12, 0.05, 0.01, OSCURO(), 0, h * 0.6 + 0.2, 0.092); },
+  MAG(g, w, d, h) { cyl(g, 0.03, h, M(0x29b6f6), 0, 0, 0); cyl(g, 0.09, 0.12, M(0x1e63c4), 0, h * 0.6, 0.02, 'z'); cyl(g, 0.07, 0.02, M(0xf5f5f5), 0, h * 0.6, 0.085, 'z'); },
+  SBP(g, w, d, h) { cyl(g, 0.06, w, ACERO(), 0, h * 0.7, 0, 'x'); [-1, 1].forEach(s => cyl(g, 0.03, h * 0.7, GRIS(), s * w * 0.42, 0, 0)); cyl(g, 0.05, 0.02, M(0xf5f5f5), 0, h * 0.7 + 0.14, 0, 'z'); cyl(g, 0.012, 0.1, ACERO(), 0, h * 0.7 + 0.04, 0); },
+  EAP(g, w, d, h) { macizo(g, w, d, h, 0x9fa8b3, 0.32); box(g, 0.7, 0.05, 0.7, M(0x455262), w * 0.25, h, d * 0.2); cyl(g, 0.05, 0.3, M(0x29b6f6), -w * 0.3, h, 0); },
+  BSN(g, w, d, h) { cyl(g, w * 0.4, h * 0.8, OSCURO(), 0, 0, 0); cyl(g, 0.03, 1.2, GRIS(), w * 0.25, h * 0.5, 0); },
+  BIN(g, w, d, h) { box(g, w, 0.08, d, GRIS()); cyl(g, h * 0.3, w * 0.45, M(0xc62828), w * 0.2, h * 0.5, 0, 'x'); cyl(g, h * 0.36, 0.16, M(0xc62828), -w * 0.25, h * 0.5, 0, 'x'); cyl(g, 0.06, h * 0.5, M(0xc62828), -w * 0.25, h * 0.5, 0); },
+  BDC(g, w, d, h, it) {   // bomba de calor: gabinete con rejilla al frente y ventiladores arriba
+    box(g, w, 0.08, d, OSCURO()); box(g, w, h - 0.14, d, M(tono(it, 0xe3e6e9), { roughness: 0.45, metalness: 0.3 }), 0, 0.08, 0);
+    for (let i = 0; i < 9; i++) box(g, w * 0.9, 0.012, 0.012, M(0x8d959e, { metalness: 0.7 }), 0, 0.2 + i * (h - 0.5) / 9, d / 2 + 0.006);
+    const n = w > 1.3 ? 2 : 1; for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : (i ? 1 : -1) * w * 0.24; cyl(g, Math.min(w / n, d) * 0.4, 0.07, OSCURO(), x, h - 0.07, 0); cyl(g, 0.05, 0.075, GRIS(), x, h - 0.07, 0); }
+  },
+  // Los pilares son sólidos; los muros interiores y los bloques fuera de la sala se ven translúcidos en la vista 3D y sólidos en el recorrido.
+  PIL(g, w, d, h) {
+    box(g, w * 1.01, 0.25, d * 1.01, OSCURO());
+    if (Math.max(w, d) <= 1.2) { box(g, w, h, d, M(0xe4e6e8, { roughness: 0.95 })); return; }
+    macizo(g, w, d, h, 0xe4e6e8, 0.16);
+  },
+  GE(g, w, d, h) { box(g, w, h * 0.9, d, M(0x2e7d32), 0, 0.1, 0); box(g, w * 1.02, 0.1, d * 1.02, OSCURO()); box(g, w * 0.3, h * 0.4, 0.01, OSCURO(), -w * 0.25, h * 0.4, d / 2 + 0.006); cyl(g, 0.06, 0.5, GRIS(), w * 0.35, h, 0); },
+};
+['BAC', 'BPR', 'BSE', 'BRE', 'BCA', 'BSO', 'BIM'].forEach(f => CONSTRUIR[f] = (g, w, d, h, it) => bomba(g, w, d, h, it));
+['TCT', 'TSB', 'TSN', 'VDF', 'PLC', 'CTS', 'TAB'].forEach(f => CONSTRUIR[f] = (g, w, d, h, it) => tablero(g, w, d, h, Math.min(FAM[f].gab, h * 0.9), f === 'VDF' ? 0x3a4656 : 0xc9ced6, it));
+
+// ───────────────────────── Estado de la aplicación ─────────────────────────
+// Un cliente solo ve. Editar exige entrar con una cuenta @nebchile.cl (pase de Faro, que verifica el servidor)
+// y nada se guarda hasta apretar "Guardar": las salas quedan en la planilla OT NEB, iguales para todos.
+let sala = null, sel = null, uid = 1;
+let PASE = guardado.leer('salas3d.pase'), K = PASE ? '' : guardado.leer('salas3d.k'), USUARIO = '', NEB = false, NOMBRE = '', EDIT = false, sucio = false, pila = [], BORRADOR = null;
+const SERVIDOR = {};   // id → sala guardada en el servidor
+const VIVO = {};       // clave → { t, ok, cargando }: lectura en vivo del edificio
+const REALES = {};     // id → sala levantada desde fotos y planos (llega con cada edificio)
+const copia = o => JSON.parse(JSON.stringify(o));
+const edifDe = clave => DATOS.edificios.find(e => e.clave === clave);
+const activos = () => { const e = sala && edifDe(sala.edificio); return e ? e.equipos.filter(q => q.t === sala.torre) : []; };
+const activo = cod => activos().find(q => q.c === cod);
+// una falla u OT anotada al grupo (TA-CAL-00) vale para todos los equipos de esa familia en la torre
+const grupoDe = cod => { const p = String(cod || '').split('-'); return p.length === 3 ? p[0] + '-' + p[1] + '-00' : '?'; };
+const deEquipo = (lista, cod) => cod ? (lista || []).filter(x => x.eq.includes(cod) || x.eq.includes(grupoDe(cod))) : [];
+const fallasDe = cod => { const e = sala && edifDe(sala.edificio); return e ? deEquipo(e.fallas, cod) : []; };
+const otsDe = cod => { const e = sala && edifDe(sala.edificio); return e ? deEquipo(e.ots, cod) : []; };
+const pendDe = cod => { const e = sala && edifDe(sala.edificio); return e && cod ? (e.pendientes || []).filter(p => p.c === cod) : []; };
+const corto = cod => String(cod || '').replace(/^[A-Z]+-(?=[A-Z]+-\d)/, '');
+const fF = f => f ? String(f).slice(8, 10) + '-' + String(f).slice(5, 7) + '-' + String(f).slice(0, 4) : '';
+/** Anota un cambio de la edición: queda pendiente de guardar y se puede deshacer. */
+function tocar() { if (!EDIT || !sala) return; sucio = true; pila.push(JSON.stringify(sala)); if (pila.length > 40) pila.splice(1, 1); edbar(); barra(); }
+
+function nuevoItem(fam, datos) {
+  const it = Object.assign({ id: 'i' + Date.now().toString(36) + (uid++), fam, codigo: '', nombre: FAM[fam].n, marca: '', modelo: '', x: 1, z: 1, rot: 0 }, datos);
+  if (!it.w) { const dm = dimsDe(fam, [it.modelo, it.nombre, it.cap].join(' ')); it.w = dm[0]; it.d = dm[1]; it.h = dm[2]; }
+  delete it.cap; return it;
+}
+const deActivo = q => ({ codigo: q.c, nombre: q.e, marca: q.ma, modelo: q.mo, cap: q.cap });
+
+// Distribución automática de una sala a partir de una lista de equipos
+function armar(lista, tipo, base) {
+  const s = Object.assign({ id: 'nueva-' + Date.now(), edificio: '', torre: '', tipo, nombre: 'Sala nueva', alto: tipo === 'CT' ? 3.4 : 3.2, items: [] }, base);
+  const de = f => lista.filter(q => q.f === f).sort((a, b) => a.n - b.n).map(q => nuevoItem(f, deActivo(q)));
+  const fila = (its, x, z, sep, alFondo) => { its.forEach(it => { it.x = x + it.w / 2; it.z = alFondo ? z + it.d / 2 : z; x += it.w + sep; }); s.items.push(...its); return x; };
+  let W, D;
+  if (tipo === 'CT') {
+    const cal = de('CAL'), bac = de('BAC'), acu = de('ACU'), ees = de('EES');
+    let x = fila(cal, 0.9, 0.1, 0.2, true);
+    bac.forEach((b, i) => { if (cal[i]) { b.x = cal[i].x; b.z = 1.25; } }); s.items.push(...bac.filter((b, i) => cal[i]));
+    x = fila(bac.filter((b, i) => !cal[i]), x + 0.3, 0.5, 0.3);
+    x = fila(de('IC'), x + 0.5, 0.15, 0.45, true);
+    x = fila(de('EEP'), x + 0.2, 0.15, 0.25, true);
+    x = fila(de('EXS'), x + 0.2, 0.15, 0.25, true);
+    const dAcu = Math.max(0.9, ...acu.concat(ees).map(i => i.d));
+    D = Math.max(5, 3.6 + dAcu);
+    const zF = D - 0.3 - dAcu / 2;
+    let xf = fila(acu, 0.9, zF, 0.35); xf = fila(ees, xf + 0.3, zF + dAcu / 2 - 0.3, 0.2);
+    let xp = 1.3; ['BPR', 'BSE', 'BRE', 'BCA', 'BSO'].forEach(f => { const b = de(f); if (b.length) xp = fila(b, xp, 2.35, 0.3) + 0.5; });
+    W = Math.max(5, x, xf, xp) + 0.9;
+    let zp = D * 0.45; ['TCT', 'CTS'].forEach(f => de(f).forEach(t => { t.x = 0.02 + t.d / 2; t.z = zp; t.rot = 1; zp += t.w + 0.3; s.items.push(t); }));
+    zp = 1.3; ['MGA', 'MAG'].forEach(f => de(f).forEach(t => { t.x = W - 0.02 - t.d / 2; t.z = zp; t.rot = 3; zp += 1.2; s.items.push(t); }));
+  } else {
+    const eap = de('EAP'), bim = de('BIM');
+    let x = fila(eap, 0.6, 0.3, 0.4, true);
+    const dE = Math.max(0, ...eap.map(i => i.d));
+    let xb = fila(bim, 1.2, 0.3 + dE + 1.2, 0.35); const zB = 0.3 + dE + 1.2;
+    xb = fila(de('SBP'), xb + 0.4, zB, 0.3);
+    xb = fila(de('HNE'), xb + 0.4, zB, 0.3);
+    xb = fila(de('BIN'), xb + 0.4, zB + 0.1, 0.3);
+    D = Math.max(4.5, zB + 2.4); W = Math.max(5, x, xb) + 0.9;
+    let zp = Math.min(D - 1.2, 0.5 + dE + 0.6); ['TSB', 'VDF', 'PLC', 'TSN'].forEach(f => de(f).forEach(t => { t.x = 0.02 + t.d / 2; t.z = Math.min(zp, D - 0.4); t.rot = 1; zp += t.w + 0.25; s.items.push(t); }));
+    if (zp > D - 0.3) D = zp + 0.3;
+    de('BSN').forEach((b, i) => { b.x = W - 0.5 - i * 0.5; b.z = D - 0.5; s.items.push(b); });
+  }
+  s.ancho = Math.round(W * 10) / 10; s.fondo = Math.round(D * 10) / 10;
+  return s;
+}
+const SALA_TIPO = {
+  CT: [['CAL', 2], ['BAC', 2], ['ACU', 1, '1.000 L'], ['BPR', 2], ['BSE', 2], ['BRE', 2], ['IC', 1], ['EEP', 1, '100 L'], ['EES', 1, '100 L'], ['TCT', 1], ['MGA', 1], ['MAG', 1]],
+  SB: [['EAP', 2], ['BIM', 3], ['SBP', 1], ['HNE', 1, '500 L'], ['TSB', 1], ['VDF', 1], ['BSN', 1], ['TSN', 1]],
+};
+const listaTipo = tipo => SALA_TIPO[tipo].flatMap(([f, n, mo]) => Array.from({ length: n }, (_, i) => ({ c: '', f, n: i + 1, e: FAM[f].n + (n > 1 ? ' N°' + (i + 1) : ''), ma: '', mo: mo || '', cap: '' })));
+
+// ───────────────────────── Dibujo ─────────────────────────
+function vaciar(g) { cambio3d(); while (g.children.length) { const c = g.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } }
+function dibujarRecinto() {
+  gRecinto.children.forEach(o => { if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } });   // copias de textura de la sala anterior
+  vaciar(gRecinto);
+  const W = sala.ancho, D = sala.fondo, H = sala.alto;
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: repetida(texPiso(), W / 2.5, D / 2.5), roughness: 0.92 })); piso.rotation.x = -Math.PI / 2; piso.position.set(W / 2, 0, D / 2); piso.receiveShadow = true; piso.name = 'piso';
+  const grilla = new THREE.GridHelper(Math.ceil(Math.max(W, D)) * 2, Math.ceil(Math.max(W, D)) * 2, 0x6f7780, 0x7c848d); grilla.position.set(Math.ceil(Math.max(W, D)), 0.002, Math.ceil(Math.max(W, D)));
+  const recorte =[new THREE.Plane(new THREE.Vector3(-1, 0, 0), W), new THREE.Plane(new THREE.Vector3(0, 0, -1), D)];
+  grilla.material.clippingPlanes = recorte; renderer.localClippingEnabled = true;
+  gRecinto.add(piso, grilla);
+  const mm = new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.95, side: THREE.FrontSide });
+  const muro = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), new THREE.MeshStandardMaterial({ map: repetida(texMuro(), w / 3, 1), roughness: 0.95 })); m.position.set(x, H / 2, z); m.rotation.y = ry; m.receiveShadow = true; gRecinto.add(m); };
+  if (sala.tipo === 'CS') {   // cubierta a cielo abierto: losa con antepecho bajo, sin muros ni cielo
+    piso.material.color.set(0xb9bec4); gRecinto.remove(grilla);
+    const ap = M(0xcfd3d8, { roughness: 0.95 }), hp = 0.9;
+    [[W + 0.3, 0.15, W / 2, -0.075], [W + 0.3, 0.15, W / 2, D + 0.075], [0.15, D, -0.075, D / 2], [0.15, D, W + 0.075, D / 2]].forEach(([a, b, x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, hp, b), ap); m.position.set(x, hp / 2, z); gRecinto.add(sombra(m)); });
+    vaciar(gTecho); return;
+  }
+  muro(W, W / 2, 0, 0); muro(W, W / 2, D, Math.PI); muro(D, 0, D / 2, Math.PI / 2); muro(D, W, D / 2, -Math.PI / 2);
+  // guardapolvo pintado, canaleta con rejilla junto al muro del frente y franja de seguridad en el acceso
+  const zoc = M(0x4a525c, { roughness: 0.8 });
+  [[W, 0.02, W / 2, 0.01], [W, 0.02, W / 2, D - 0.01]].forEach(([a, b, x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, 0.14, b), zoc); m.position.set(x, 0.07, z); gRecinto.add(m); });
+  [[0.02, D, 0.01, D / 2], [0.02, D, W - 0.01, D / 2]].forEach(([a, b, x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, 0.14, b), zoc); m.position.set(x, 0.07, z); gRecinto.add(m); });
+  const libre = (x, z, w, d) => !sala.items.some(i => { const [iw, id] = huella(i); return !(i.elev > 0.3) && Math.abs(i.x - x) < (iw + w) / 2 + 0.05 && Math.abs(i.z - z) < (id + d) / 2 + 0.05; });
+  for (const [x, z] of [[W / 2, D - 0.5], [W / 2, D / 2], [W * 0.3, D * 0.6], [W * 0.7, D * 0.6], [W * 0.5, D * 0.35]]) if (libre(x, z, 0.3, 0.3)) {
+    const rej = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.28), M(0x2a2f36, { metalness: 0.7, roughness: 0.45 })); rej.position.set(x, 0.006, z); gRecinto.add(rej);
+    for (let i = -2; i <= 2; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.014, 0.012), M(0x8d959e, { metalness: 0.8, roughness: 0.35 })); b.position.set(x, 0.008, z + i * 0.05); gRecinto.add(b); }
+    break;
+  }
+  const borde = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)), new THREE.LineBasicMaterial({ color: 0x55657a })); borde.position.set(W / 2, H / 2, D / 2); gRecinto.add(borde);
+  vaciar(gTecho);
+  const cielo = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M(0xc9cdd2, { roughness: 1 })); cielo.rotation.x = Math.PI / 2; cielo.position.set(W / 2, H, D / 2); gTecho.add(cielo);
+  const nx = Math.max(1, Math.min(3, Math.round(W / 4))), nz = Math.max(1, Math.min(2, Math.round(D / 4)));
+  for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+    const lx = W * (i + 0.5) / nx, lz = D * (k + 0.5) / nz;
+    const lum = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.16), M(0xffffff, { emissive: 0xfff6dd, emissiveIntensity: 1.6 })); lum.position.set(lx, H - 0.04, lz); gTecho.add(lum);
+    const luz = new THREE.PointLight(0xfff2d6, 5, 11, 1.6); luz.position.set(lx, H - 0.25, lz); gTecho.add(luz);
+  }
+  sol.position.set(W * 0.7, H + 6, D + 4); sol.target.position.set(W / 2, 0, D / 2);
+  const c = sol.shadow.camera, r = Math.max(W, D); c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.far = 40; c.updateProjectionMatrix();
+}
+function macizo(g, w, d, h, color, op) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.95 })); m.position.y = h / 2; m.name = 'muro-interior'; m.userData.op = op; murosInteriores(m); g.add(m); }
+function murosInteriores(m) { if (m.name !== 'muro-interior') return; const s = gTecho.visible; m.material.transparent = !s; m.material.opacity = s ? 1 : m.userData.op; m.material.depthWrite = s; m.material.needsUpdate = true; m.castShadow = m.receiveShadow = s; }
+function dibujarItem(it) {
+  let g = gItems.children.find(c => c.userData.item === it);
+  if (g) { vaciar(g); } else { g = new THREE.Group(); g.userData.item = it; gItems.add(g); }
+  g.position.set(0, 0, 0); g.rotation.set(0, 0, 0);
+  (CONSTRUIR[it.fam] || ((gg, w, d, h) => box(gg, w, h, d, GRIS())))(g, it.w, it.d, it.h, it, sala); compactar(g);
+  g.position.set(it.x, it.elev || 0, it.z); g.rotation.y = it.rot * Math.PI / 2;
+  return g;
+}
+function huella(it) { return it.rot % 2 ? [it.d, it.w] : [it.w, it.d]; }
+function acotar(it) { const [w, d] = huella(it); it.x = Math.min(Math.max(it.x, w / 2), Math.max(w / 2, sala.ancho - w / 2)); it.z = Math.min(Math.max(it.z, d / 2), Math.max(d / 2, sala.fondo - d / 2)); }
+
+function tubo(a, b, r, mat) {
+  const d = new THREE.Vector3().subVectors(b, a), L = d.length(); if (L < 0.005) return;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 12), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; gTubos.add(m);
+}
+function codo(p, r, mat) { const m = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 10), mat); m.position.copy(p); gTubos.add(m); }
+/** Cañería levantada: tramos rectos con codos curvos, bridas en los extremos, abrazaderas colgadas del cielo en los tramos
+ *  altos, llaves de paso en las bajadas y uniones marcadas en los ductos de gases. */
+function caneria(t) {
+  const humo = t.c === 'HUM', r = t.r || 0.04, col = t.color != null ? t.color : CIRC[t.c].color;
+  const mat = M(col, humo ? { roughness: 0.3, metalness: 0.85 } : { roughness: 0.42, metalness: 0.3 }), hierro = M(0x3d444d, { roughness: 0.6, metalness: 0.4 });
+  const p = t.pts.map(q => new THREE.Vector3(q[0], q[1], q[2])).filter((q, i, a) => !i || q.distanceTo(a[i - 1]) > 0.004); if (p.length < 2) return;
+  const cam = new THREE.CurvePath(), rectos = []; let ini = p[0].clone();
+  for (let i = 1; i < p.length; i++) {
+    const ult = i === p.length - 1, a = p[i - 1], b = p[i];
+    if (ult) { cam.add(new THREE.LineCurve3(ini, b.clone())); rectos.push([ini, b.clone()]); break; }
+    const c = p[i + 1], rc = Math.min(Math.max(r * 2.2, 0.05), a.distanceTo(b) * 0.45, b.distanceTo(c) * 0.45);
+    const e1 = b.clone().add(a.clone().sub(b).setLength(rc)), e2 = b.clone().add(c.clone().sub(b).setLength(rc));
+    cam.add(new THREE.LineCurve3(ini, e1)); rectos.push([ini, e1]); cam.add(new THREE.QuadraticBezierCurve3(e1, b.clone(), e2)); ini = e2;
+  }
+  const L = cam.getLength(), m = sombra(new THREE.Mesh(new THREE.TubeGeometry(cam, Math.min(400, Math.max(8, Math.round(L * 14))), r, humo ? 16 : 12, false), mat)); gTubos.add(m);
+  const anillo = (pos, dir, rr, e, mt) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, e, 16), mt); k.position.copy(pos); k.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); k.castShadow = true; gTubos.add(k); };
+  if (!humo && r >= 0.03) { anillo(p[0], p[1].clone().sub(p[0]).normalize(), r * 1.7, 0.022, hierro); anillo(p[p.length - 1], p[p.length - 1].clone().sub(p[p.length - 2]).normalize(), r * 1.7, 0.022, hierro); }
+  if (t.rotulo) {   // flecha de sentido en el punto donde la cañería entra o sale de la sala
+    const u = p[1].clone().sub(p[0]).normalize(), fl = new THREE.Mesh(new THREE.ConeGeometry(r * 2.4, r * 5, 16), M(col, { roughness: 0.4, emissive: col, emissiveIntensity: 0.35 }));
+    fl.position.copy(p[0]).addScaledVector(u, Math.min(0.35, p[0].distanceTo(p[1]) * 0.5)); fl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), t.sentido === 'sale' ? u.clone().negate() : u); gTubos.add(fl);
+  }
+  for (const [a, b] of rectos) {
+    const d = b.clone().sub(a), l = d.length(); if (l < 0.3) continue; const u = d.clone().normalize();
+    if (humo) { for (let s = 0.5; s < l; s += 1) anillo(a.clone().addScaledVector(u, s), u, r * 1.05, 0.03, M(0x9aa1a8, { metalness: 0.8, roughness: 0.4 })); continue; }
+    if (Math.abs(u.y) < 0.05 && a.y > 1.6 && sala.alto - a.y < 1.3) {      // tramo alto y horizontal: abrazaderas al cielo
+      const n = Math.max(1, Math.round(l / 1.8));
+      for (let i = 0; i < n; i++) { const q = a.clone().addScaledVector(u, l * (i + 0.5) / n); anillo(q, u, r * 1.18, 0.03, hierro); tubo(new THREE.Vector3(q.x, q.y + r, q.z), new THREE.Vector3(q.x, sala.alto, q.z), 0.006, hierro); }
+    } else if (Math.abs(u.y) > 0.95 && l > 0.6 && r <= 0.06) {              // bajada o subida: llave de paso
+      const q = a.clone().addScaledVector(u, l * 0.5); anillo(q, u, r * 1.5, r * 3.2, M(0xb08d57, { metalness: 0.7, roughness: 0.35 }));
+      const man = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.1, r * 3.5), 0.014, 0.028), M(t.c === 'GAS' ? 0xfdd835 : t.c === 'AF' || t.c === 'P_RET' || t.c === 'ASP' ? 0x1e63c4 : 0xc62828)); man.position.set(q.x + Math.max(0.05, r * 1.75) - r, q.y, q.z + r * 1.7); gTubos.add(man);
+    }
+  }
+}
+function dibujarTubos() {
+  vaciar(gTubos); gTubos.visible = $('v-tub').checked; if (!gTubos.visible) return;
+  if (sala.tubos && sala.tubos.length) {
+    for (const t of sala.tubos) caneria(t);
+    compactar(gTubos); return;
+  }
+  const pts = {}; sala._rot = [];
+  for (const it of sala.items) for (const [c, dx, dz] of (FAM[it.fam].con || [])) {
+    const a = it.rot * Math.PI / 2, co = Math.cos(a), si = Math.sin(a);
+    (pts[c] = pts[c] || []).push({ x: it.x + dx * co + dz * si, z: it.z - dx * si + dz * co, y: (it.elev || 0) + it.h });
+  }
+  for (const c in pts) {
+    const k = CIRC[c], mat = M(k.color, { roughness: 0.45, metalness: 0.3 }), hy = sala.alto - k.dy, hz = k.z, p = pts[c];
+    const x0 = Math.min(...p.map(q => q.x)) - 0.15, x1 = Math.max(...p.map(q => q.x)) + 0.15;
+    tubo(new THREE.Vector3(x0, hy, hz), new THREE.Vector3(x1, hy, hz), 0.05, mat);
+    // matrices que entran o salen de la sala: se prolongan hasta el muro, con flecha y rótulo
+    const hay = f => sala.items.some(i => i.fam === f), sal = (txt, sentido, lado) => { const xe = lado < 0 ? 0.02 : sala.ancho - 0.02, xi = lado < 0 ? x0 : x1, tt = { c, r: 0.05, rotulo: txt, sentido, pts: [[xe, hy, hz], [xi, hy, hz]] }; if (Math.abs(xe - xi) > 0.05) { caneria(tt); sala._rot.push(tt); } };
+    if (c === 'AF') sal('Entrada agua fría', 'entra', -1);
+    if (c === 'ACS') { sal('Salida agua caliente', 'sale', 1); if (hay('BRE')) sal('Retorno agua caliente', 'entra', -1); }
+    if (c === 'GAS') sal('Entrada gas', 'entra', -1);
+    for (const q of p) {
+      const A = new THREE.Vector3(q.x, Math.min(q.y, hy), q.z), B = new THREE.Vector3(q.x, hy, q.z), C = new THREE.Vector3(q.x, hy, hz);
+      tubo(A, B, 0.032, mat); tubo(B, C, 0.032, mat); codo(B, 0.032, mat);
+    }
+  }
+  compactar(gTubos);
+}
+function dibujarEstados() {
+  vaciar(gEstados); pulsoHasta = performance.now() + 5000; if (!$('v-est').checked) return;
+  for (const it of sala.items) {
+    const q = activo(it.codigo); if (!q || !ESTADOS[q.est]) continue;
+    const [w, d] = huella(it), r = Math.max(w, d) / 2 + 0.12;
+    const m = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.07, 40), new THREE.MeshBasicMaterial({ color: ESTADOS[q.est], side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.position.set(it.x, 0.012, it.z); m.material.transparent = true; m.userData.late = /Falla/.test(q.est); gEstados.add(m);
+  }
+}
+const etqs = new Map();
+function dibujarEtiquetas() {
+  const cont = $('etqs'); cont.innerHTML = ''; etqs.clear(); pintar = true;
+  if ($('v-etq').checked) for (const it of sala.items) {
+    if (FAM[it.fam].estructura) continue;
+    const d = document.createElement('div'); d.className = 'etq' + (it === sel ? ' sel' : '');
+    const q = activo(it.codigo), col = $('v-est').checked && q && ESTADOS[q.est];
+    d.innerHTML = (col ? `<i style="background:${col}"></i>` : '') + esc(it.codigo ? corto(it.codigo) : it.nombre);
+    cont.appendChild(d); etqs.set(it, d);
+  }
+  // rótulos de las cañerías que entran o salen de la sala (entrada de agua fría, salida y retorno de ACS, gas…)
+  if ($('v-tub').checked && $('v-rot').checked) for (const t of (sala.tubos && sala.tubos.length ? sala.tubos : sala._rot || [])) {
+    if (!t.rotulo || !t.pts || !t.pts.length) continue;
+    const p = t.pts[0], d = document.createElement('div'), c = '#' + (t.color != null ? t.color : CIRC[t.c].color).toString(16).padStart(6, '0');
+    d.className = 'etq flu'; d.style.borderColor = c; d.innerHTML = `<i style="background:${c};border-radius:2px"></i>${t.sentido === 'sale' ? '← ' : '→ '}${esc(t.rotulo)}`;
+    cont.appendChild(d); etqs.set({ x: p[0], z: p[2], elev: p[1], h: 0.05, rotulo: true }, d);
+  }
+}
+function redibujar() {
+  dibujarRecinto(); vaciar(gItems); sala.items.forEach(dibujarItem); dibujarTubos(); dibujarEstados(); dibujarEtiquetas(); marcar(); barra(); faltantes(); estadoSala();
+}
+function refrescarItem(it) { dibujarItem(it); dibujarTubos(); dibujarEstados(); dibujarEtiquetas(); marcar(); }
+function marcar() {
+  const g = sel && gItems.children.find(c => c.userData.item === sel);
+  pintar = true; marco.visible = !!g; if (g) marco.setFromObject(g);
+  etqs.forEach((d, it) => d.classList.toggle('sel', it === sel));
+  const l = $('eq-lista'); l.querySelectorAll('button').forEach(b => { const a = !!sel && b.dataset.id === sel.id; b.classList.toggle('act', a); if (a && (b.offsetTop < l.scrollTop + 24 || b.offsetTop + b.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = b.offsetTop - l.clientHeight / 2; });
+}
+
+// ───────────────────────── Cámara ─────────────────────────
+// La cámara nunca salta: viaja. Al elegir un equipo se acerca por el lado desde el que se ve y queda girando en torno a él.
+let viaje = null;
+const suave = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+function volar(pos, hacia, ms = 700) {
+  zoom = 0; if (!ms) { viaje = null; camera.position.copy(pos); controls.target.copy(hacia); controls.update(); pintar = true; return; }
+  viaje = { t0: 0, ms, p0: camera.position.clone(), h0: controls.target.clone(), p1: pos.clone(), h1: hacia.clone() };
+}
+function vista(v, ms) {
+  const W = sala.ancho, D = sala.fondo, H = sala.alto, r = Math.max(W, D) * Math.max(1, 1.05 / camera.aspect);
+  const hacia = new THREE.Vector3(W / 2, v === 'planta' ? 0 : H * 0.35, D / 2), pos = new THREE.Vector3();
+  if (v === 'planta') pos.set(W / 2, r * 1.6 + H, D / 2 + 0.01);
+  else if (v === 'frente') pos.set(W / 2, H * 0.55, D + r * 1.25);
+  else pos.set(W / 2 + r * 0.75, H + r * 0.55, D + r * 0.85);
+  controls.maxDistance = Math.max(12, r * 3.2); volar(pos, hacia, ms);
+}
+/** Acerca la cámara a un equipo desde el ángulo en que menos cosas lo tapan (de preferencia, su frente). */
+function enfocar(it) {
+  if (!it) return; if (FP.on) return fpIr(it);
+  const c = new THREE.Vector3(it.x, (it.elev || 0) + it.h / 2, it.z), dist = Math.max(2.5, Math.max(it.w, it.d, it.h) * 2.4) * Math.max(1, 0.9 / camera.aspect);
+  const g = gItems.children.find(o => o.userData.item === it), frente = it.rot * Math.PI / 2, ry = new THREE.Raycaster(); let mejor = null, nota = -1e9;
+  gItems.updateMatrixWorld(true);
+  for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.6, -2.6]) for (const el of [0.35, 0.65, 1]) {
+    const d = new THREE.Vector3(Math.sin(frente + da) * Math.cos(el), Math.sin(el), Math.cos(frente + da) * Math.cos(el)), p = c.clone().addScaledVector(d, dist);
+    let libres = 0;
+    for (const fy of [-0.3, 0, 0.35]) { const q = c.clone(); q.y += it.h * fy; const u = q.clone().sub(p), l = u.length(); ry.set(p, u.normalize()); ry.far = l;
+      const h = ry.intersectObjects(gItems.children, true).find(x => x.object.name !== 'muro-interior'); let o = h && h.object; while (o && o !== g && o.parent) o = o.parent; if (!h || o === g) libres++; }
+    const n = libres * 2 - Math.abs(da) * 0.7 - Math.abs(el - 0.35) * 0.8; if (n > nota) { nota = n; mejor = p; }
+  }
+  volar(mejor, c);
+}
+// rueda: acercamiento gradual hacia el punto bajo el cursor
+let zoom = 0; const zoomEn = new THREE.Vector3();
+main.addEventListener('wheel', e => {
+  if (e.target !== renderer.domElement || !sala) return;
+  e.preventDefault(); e.stopPropagation(); if (FP.on) return;
+  viaje = null; apuntar(e);
+  const h = rayo.intersectObjects(gItems.children, true)[0], p = new THREE.Vector3();
+  if (h) zoomEn.copy(h.point); else if (rayo.ray.intersectPlane(pisoPlano, p) && p.x > -1 && p.z > -1 && p.x < sala.ancho + 1 && p.z < sala.fondo + 1) zoomEn.copy(p); else zoomEn.copy(controls.target);
+  zoom = Math.max(-1.6, Math.min(1.6, zoom + Math.max(-120, Math.min(120, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY)) * 0.0016));
+}, { capture: true, passive: false });
+controls.addEventListener('start', () => { viaje = null; zoom = 0; });
+/** El centro de giro no se aleja de la sala: al arrastrar la vista no se pierde. */
+function sujetar() {
+  const h = controls.target, x = Math.min(Math.max(h.x, -0.5), sala.ancho + 0.5) - h.x, y = Math.min(Math.max(h.y, 0), sala.alto) - h.y, z = Math.min(Math.max(h.z, -0.5), sala.fondo + 0.5) - h.z;
+  if (x || y || z) { h.x += x; h.y += y; h.z += z; camera.position.x += x; camera.position.y += y; camera.position.z += z; }
+}
+
+// resolución: baja mientras la cámara se mueve si el equipo no da abasto, y vuelve a la completa al detenerse
+const PR = Math.min(devicePixelRatio, 2); let escala = 1, puesta = 1, lentos = 0, rapidos = 0;
+function resolucion(k) { if (Math.abs(k - puesta) < 0.01) return; puesta = k; renderer.setPixelRatio(PR * k); }
+// la ficha tapa parte de la vista: el centro se corre hacia la zona libre
+const desvio = { x: 0, y: 0 };
+function correr(dt) {
+  const p = $('prop'), ab = p.style.display === 'block', w = main.clientWidth, h = main.clientHeight, abajo_ = matchMedia('(max-width:760px)').matches;
+  const x = ab && !abajo_ && w > 560 ? 150 : 0, y = ab && abajo_ ? Math.min(p.offsetHeight, h * 0.5) / 2 : 0;
+  if (Math.abs(x - desvio.x) < 0.5 && Math.abs(y - desvio.y) < 0.5) return;
+  const k = 1 - Math.exp(-dt * 9); desvio.x += (x - desvio.x) * k; desvio.y += (y - desvio.y) * k;
+  if (Math.abs(x - desvio.x) < 0.5) desvio.x = x; if (Math.abs(y - desvio.y) < 0.5) desvio.y = y; lente(); pintar = true;
+}
+function lente() { const w = main.clientWidth, h = main.clientHeight; if (!w || !h) return; camera.aspect = w / h; if (desvio.x || desvio.y) camera.setViewOffset(w, h, desvio.x, desvio.y, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+function tamano() { renderer.setSize(main.clientWidth, main.clientHeight); lente(); pintar = true; }
+new ResizeObserver(tamano).observe(main);
+const v3 = new THREE.Vector3(), camAntes = new THREE.Matrix4(); let tAntes = 0, tPintado = 0, quieta = 0;
+function cuadro(ahora) {
+  requestAnimationFrame(cuadro); ahora = ahora || performance.now();
+  const crudo = ahora - tAntes, dt = Math.min(0.05, crudo / 1000); tAntes = ahora; if (!sala) return;
+  if (FP.on) fpPaso(dt);
+  else {
+    if (viaje) {
+      viaje.t0 += dt * 1000; const k = suave(Math.min(1, viaje.t0 / viaje.ms));
+      controls.target.lerpVectors(viaje.h0, viaje.h1, k); const a = viaje.p0.clone().sub(viaje.h0), b = viaje.p1.clone().sub(viaje.h1), l = a.length() + (b.length() - a.length()) * k;
+      camera.position.copy(controls.target).add(a.lerp(b, k).setLength(Math.max(0.6, l))); if (viaje.t0 >= viaje.ms) viaje = null;
+    } else if (Math.abs(zoom) > 0.0005) {
+      const paso = zoom * (1 - Math.exp(-dt * 11)); zoom -= paso; const s = Math.exp(paso), l = camera.position.distanceTo(controls.target) * s;
+      if (l > controls.minDistance && l < controls.maxDistance) { camera.position.sub(zoomEn).multiplyScalar(s).add(zoomEn); controls.target.sub(zoomEn).multiplyScalar(s).add(zoomEn); } else zoom = 0;
+    } else zoom = 0;
+    if (!viaje) sujetar(); controls.update();
+  }
+  correr(dt); camera.updateMatrixWorld();
+  const mueve = !camAntes.equals(camera.matrixWorld); camAntes.copy(camera.matrixWorld);
+  if (mueve) {
+    quieta = 0; if (crudo > 34) { rapidos = 0; if (++lentos > 5 && escala > 0.5) { escala -= 0.15; lentos = 0; } } else { lentos = 0; if (crudo < 19 && ++rapidos > 240 && escala < 1) { escala = Math.min(1, escala + 0.1); rapidos = 0; } }
+  } else quieta += crudo;
+  if (mueve) resolucion(escala); else if (quieta > 180 && puesta !== 1) { resolucion(1); pintar = true; }
+  const pulso = ahora < pulsoHasta && gEstados.children.some(m => m.userData.late);
+  if (pulso || (pulsoHasta && !pulso)) {   // los equipos con falla laten unos segundos al abrir la sala y luego quedan fijos
+    const lat = pulso ? 0.5 + 0.5 * Math.sin(ahora / 260) : 1; if (!pulso) pulsoHasta = 0;
+    gEstados.children.forEach(m => { if (m.userData.late) { m.material.opacity = 0.35 + 0.65 * lat; m.scale.setScalar(1 + 0.12 * lat); } }); pintar = true;
+  }
+  if (!mueve && !pintar && ahora - tPintado < 2000) return;
+  pintar = false; tPintado = ahora; renderer.render(scene, camera);
+  if (LEYENDAS) ubicarEtiquetas();
+}
+function ubicarEtiquetas() {
+  const w = main.clientWidth, h = main.clientHeight;
+  etqs.forEach((d, it) => {
+    v3.set(it.x, (it.elev || 0) + it.h + 0.12, it.z).project(camera);
+    const ok = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05 && (!FP.on || Math.hypot(it.x - FP.pos.x, it.z - FP.pos.z) < 4.5);
+    if (d._ok !== ok) { d._ok = ok; d.style.display = ok ? '' : 'none'; }
+    if (ok) d.style.transform = 'translate(' + ((v3.x + 1) / 2 * w).toFixed(1) + 'px,' + ((1 - v3.y) / 2 * h).toFixed(1) + 'px) translate(-50%,-100%)';
+  });
+}
+// leyendas sobre la sala: se apagan todas con un botón y se recuerda en este navegador
+let LEYENDAS = true; try { LEYENDAS = localStorage.getItem('salas3d.leyendas') !== 'no'; } catch (e) {}
+function leyendas(on) {
+  LEYENDAS = on; document.body.classList.toggle('sin-ley', !on); try { localStorage.setItem('salas3d.leyendas', on ? 'si' : 'no'); } catch (e) {}
+  document.querySelectorAll('.b-ley').forEach(b => { b.classList.toggle('no', !on); b.setAttribute('aria-pressed', on); }); pintar = true;
+}
+document.querySelectorAll('.b-ley').forEach(b => b.onclick = () => leyendas(!LEYENDAS)); leyendas(LEYENDAS);
+
+// ───────────────────────── Interacción ─────────────────────────
+const rayo = new THREE.Raycaster(), raton = new THREE.Vector2(), pisoPlano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+let arrastre = null, abajo = null;
+function apuntar(e) { const r = renderer.domElement.getBoundingClientRect(); raton.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rayo.setFromCamera(raton, camera); }
+function itemEn(e) { apuntar(e); const hs = rayo.intersectObjects(gItems.children, true), h = (!gTecho.visible && hs.find(x => x.object.name !== 'muro-interior')) || hs[0]; if (!h) return null; let o = h.object; while (o && !o.userData.item) o = o.parent; return o ? o.userData.item : null; }
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !sala) return; viaje = null; zoom = 0;
+  if (FP.on) return fpAbajo(e);
+  const it = itemEn(e);
+  abajo = [e.clientX, e.clientY, it];
+  if (it && EDIT) {   // solo en modo edición se puede mover un equipo
+    seleccionar(it); const p = new THREE.Vector3(); rayo.ray.intersectPlane(pisoPlano, p);
+    arrastre = { it, dx: it.x - p.x, dz: it.z - p.z, movido: false, activo: false }; controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId);
+  }
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (FP.on) return fpMueve(e);
+  if (!arrastre) return;
+  if (!arrastre.activo) { if (Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) < 6) return; arrastre.activo = true; }   // un clic no mueve
+  apuntar(e); const p = new THREE.Vector3(); if (!rayo.ray.intersectPlane(pisoPlano, p)) return;
+  const it = arrastre.it, nx = Math.round((p.x + arrastre.dx) * 20) / 20, nz = Math.round((p.z + arrastre.dz) * 20) / 20;
+  if (nx === it.x && nz === it.z) return;
+  it.x = nx; it.z = nz; acotar(it); arrastre.movido = true;
+  gItems.children.find(c => c.userData.item === it).position.set(it.x, it.elev || 0, it.z); cambio3d(); dibujarTubos(); dibujarEstados(); marcar();
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  if (FP.on) return fpArriba(e);
+  if (arrastre) { if (arrastre.movido) { tocar(); propiedades(); } arrastre = null; controls.enabled = true; }
+  else if (abajo && Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) < 5) seleccionar(abajo[2]);   // clic: elige el equipo, o ninguno en el vacío
+  abajo = null;
+});
+renderer.domElement.addEventListener('dblclick', e => { if (!FP.on && !EDIT) { const it = itemEn(e); if (it && !FAM[it.fam].estructura) { seleccionar(it); enfocar(it); } } });   // doble clic: acercarse
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('visor').style.display === 'flex') cerrarVisor(); else if (sel) seleccionar(null); else if (FP.on) recorrer(false); return; }
+  if (!EDIT || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (c && k === 'z') { e.preventDefault(); deshacer(); return; }
+  if (c && k === 's') { e.preventDefault(); guardarServidor(); return; }
+  if (!sel) return;
+  if (c && k === 'd') { e.preventDefault(); duplicar(); }
+  else if (!c && k === 'r') girar();
+  else if (e.key === 'Delete') eliminar();
+});
+function seleccionar(it) { sel = it; marcar(); propiedades(); }
+function girar() { if (!EDIT || !sel) return; sel.rot = (sel.rot + 1) % 4; acotar(sel); refrescarItem(sel); tocar(); }
+function eliminar() { if (!EDIT || !sel) return; sala.items = sala.items.filter(i => i !== sel); const g = gItems.children.find(c => c.userData.item === sel); if (g) { vaciar(g); gItems.remove(g); cambio3d(); } sel = null; dibujarTubos(); dibujarEstados(); dibujarEtiquetas(); marcar(); propiedades(); faltantes(); estadoSala(); tocar(); }
+function duplicar() { if (!EDIT || !sel) return; const n = nuevoItem(sel.fam, Object.assign({}, sel, { id: undefined, codigo: '', x: sel.x + 0.3, z: sel.z + 0.3 })); n.id = 'i' + Date.now().toString(36) + (uid++); acotar(n); sala.items.push(n); dibujarItem(n); seleccionar(n); refrescarItem(n); tocar(); }
+function agregar(fam, datos) {
+  if (!EDIT) return;
+  const it = nuevoItem(fam, Object.assign({ x: sala.ancho / 2, z: sala.fondo / 2 }, datos));
+  if (FAM[fam].pared) { it.z = it.d / 2 + 0.02; }
+  if (fam === 'PIL') it.h = sala.alto;
+  acotar(it); sala.items.push(it); dibujarItem(it); seleccionar(it); refrescarItem(it); faltantes(); estadoSala(); tocar();
+}
+
+// ───────────────────────── Servidor ─────────────────────────
+async function pedir(url, opt) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 90000);
+  try {
+    const r = await fetch(url, Object.assign({ redirect: 'follow', signal: c.signal }, opt));
+    const j = await r.json();
+    if (!j.ok) { const e = new Error(j.error || 'Error del servidor'); e.servidor = true; e.codigo = j.codigo || ''; throw e; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+const apiPost = b => pedir(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign(PASE ? { pase: PASE } : { k: K }, b)) });
+function aviso(txt, err) { const a = $('aviso'); a.textContent = txt; a.className = err ? 'err' : ''; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', err ? 7000 : 3200); }
+const vencio = e => e && e.servidor && (e.codigo === 'ingreso' || e.codigo === 'acceso');
+/** Sale: borra la credencial de este navegador y todo lo que estaba en pantalla. */
+function cerrarSesion(motivo) {
+  sucio = false; guardado.poner('salas3d.pase', ''); guardado.poner('salas3d.k', '');
+  if (motivo) { try { sessionStorage.setItem('salas3d.motivo', motivo); } catch (e) {} }
+  ingresar.yendo = true; location.replace(location.pathname + (motivo && sala && sala.edificio ? '?' + new URLSearchParams({ edif: sala.edificio, torre: sala.torre, sala: sala.tipo }) : motivo ? location.search : ''));
+}
+function puerta(html, malo) { $('pu-logo').innerHTML = document.querySelector('.logo svg').outerHTML; $('pu-txt').innerHTML = '<p' + (malo ? ' class="mal"' : '') + '>' + html + '</p>' + (malo && !/Pide a NEB/.test(html) ? '<p>Si eres cliente, abre el link que te envió NEB Chile.</p>' : ''); $('puerta').style.display = 'flex'; $('pu-in').onclick = ingresar; }
+function cargando(txt) { $('carga').style.display = txt ? 'flex' : 'none'; $('carga-txt').textContent = txt || ''; }
+/** Pide un edificio completo: inventario, estado, fallas, OT y sus salas. */
+async function traer(clave) {
+  const j = await apiPost({ api: 'edificio', clave }), i = DATOS.edificios.findIndex(e => e.clave === clave);
+  j.edificio.nEq = j.edificio.equipos.length; if (i >= 0) { j.edificio.foto = DATOS.edificios[i].foto; DATOS.edificios[i] = j.edificio; } else DATOS.edificios.push(j.edificio);
+  [SERVIDOR, REALES].forEach(m => Object.keys(m).forEach(id => { if (id.indexOf(clave + '|') === 0) delete m[id]; }));
+  Object.assign(SERVIDOR, j.salas || {}); Object.assign(REALES, j.base || {});
+  VIVO[clave] = { ok: true, t: Date.now(), generado: j.edificio.generado };
+}
+
+// fotos: llegan por el servidor, de a pocas y solo cuando se van a ver
+const FOTOS = {}, colaFotos = new Map(); let fotosT = 0;
+const veFotos = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { veFotos.unobserve(x.target); pedirFoto(x.target); } }), { rootMargin: '200px' });
+function verFotos(el) { el.querySelectorAll('img[data-foto]').forEach(i => { const s = FOTOS[i.dataset.foto]; if (s) i.src = s; else veFotos.observe(i); }); }
+function pedirFoto(img) { const c = sala && sala.edificio; if (!c) return; if (!colaFotos.has(c)) colaFotos.set(c, new Map()); const q = colaFotos.get(c), f = img.dataset.foto; if (!q.has(f)) q.set(f, []); q.get(f).push(img); clearTimeout(fotosT); fotosT = setTimeout(bajarFotos, 60); }
+function bajarFotos() {
+  for (const [clave, q] of colaFotos) { const l = [...q.entries()]; colaFotos.delete(clave);
+    for (let i = 0; i < l.length; i += 4) { const parte = l.slice(i, i + 4);
+      apiPost({ api: 'fotos', clave, rutas: parte.map(x => x[0]) }).then(j => parte.forEach(([f, imgs]) => { const s = j.fotos[f]; if (s) { FOTOS[f] = s; imgs.forEach(x => x.src = s); } else imgs.forEach(x => x.remove()); })).catch(() => parte.forEach(x => x[1].forEach(y => y.remove()))); } }
+}
+const fotoGrande = i => { if (!i.src) return; $('visor').innerHTML = '<img>'; $('visor').firstChild.src = i.src; $('visor').style.display = 'flex'; };
+
+/** Vuelve a leer el edificio si pasaron más de 5 minutos. Sin conexión queda lo último que se leyó. */
+async function cargarVivo(clave) {
+  const v = VIVO[clave];
+  if (!clave || (v && (v.cargando || Date.now() - v.t < (v.ok ? 5 : 2) * 60e3))) return;
+  VIVO[clave] = Object.assign({}, v, { cargando: true }); pie();
+  try {
+    await traer(clave);
+    if (sala && sala.edificio === clave) {
+      if (sucio) { dibujarEstados(); dibujarEtiquetas(); estadoSala(); faltantes(); propiedades(); }
+      else if (forma(salaDe(edifDe(clave), sala.torre, sala.tipo)) === forma(JSON.parse(pila[0]))) {   // misma distribución: solo se actualizan los estados, sin mover la vista
+        dibujarEstados(); dibujarEtiquetas(); marcar(); estadoSala(); faltantes(); barra(); const y = $('prop').scrollTop; propiedades(); $('prop').scrollTop = y;
+      } else { const a = sel; abrirYa(clave, sala.torre, sala.tipo, false); if (a) { const it = sala.items.find(x => a.codigo ? x.codigo === a.codigo : x.id === a.id); if (it) seleccionar(it); } }
+    }
+  } catch (e) { if (vencio(e) && !sucio) return cerrarSesion(e.message); VIVO[clave] = Object.assign({}, v, { ok: false, cargando: false, t: Date.now() }); }
+  pie();
+}
+// ───────────────────────── Ingreso y modo edición ─────────────────────────
+function ingresar() {
+  try { if (sucio) sessionStorage.setItem('salas3d.borrador', JSON.stringify(sala)); } catch (e) {}
+  ingresar.yendo = true; location.href = urlIngreso(sala && sala.edificio || P0.edif);
+}
+function editar(on) {
+  if (on && !USUARIO) return;
+  if (on && FP.on) recorrer(false);
+  if (!on && sucio) { if (!confirm('Hay cambios sin guardar.\n¿Salir de la edición y descartarlos?')) return; EDIT = false; abrir(JSON.parse(pila[0]), false); }
+  EDIT = on; document.body.classList.toggle('editando', on);
+  $('ayuda').textContent = on ? 'Arrastrar equipo: mover · R: girar · Supr: eliminar · Ctrl+D: duplicar · Ctrl+Z: deshacer · Ctrl+S: guardar'
+    : 'Arrastrar: girar · Botón derecho: desplazar · Rueda: acercar · Clic en un equipo: ficha · Doble clic: acercarse a él';
+  edbar(); propiedades(); acceso(); faltantes();
+}
+function edbar() {
+  if (!EDIT) { $('edbar').innerHTML = ''; return; }
+  $('edbar').innerHTML = `<span class="quien" title="${esc(USUARIO)}">✎ ${esc(USUARIO.split('@')[0])}</span>
+    <span class="est${sucio ? ' sucio' : ''}">${sucio ? 'Cambios sin guardar' : 'Sin cambios'}</span>
+    <button id="ed-des"${pila.length > 1 ? '' : ' disabled'} title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+    <button id="ed-gua" class="pri"${sucio ? '' : ' disabled'} title="Guardar para todos (Ctrl+S)">Guardar</button>
+    <button id="ed-sal" title="Volver a solo ver">Salir</button>`;
+  $('ed-des').onclick = deshacer; $('ed-gua').onclick = guardarServidor; $('ed-sal').onclick = () => editar(false);
+  $('b-borrar').disabled = !(sala && SERVIDOR[sala.id]);
+}
+function deshacer() {
+  if (!EDIT || pila.length < 2) return;
+  pila.pop(); sala = JSON.parse(pila[pila.length - 1]); sel = null; sucio = pila.length > 1; mostrar();
+}
+async function guardarServidor() {
+  if (!EDIT || !sucio || guardarServidor.ocupado) return;
+  guardarServidor.ocupado = true; aviso('Guardando…');
+  const s = copia(sala); delete s.auto; delete s.modificado; delete s.editor;
+  s.origen = (REALES[s.id] ? 'levantada desde fotos de OT y ajustada por NEB' : 'distribución hecha por NEB en Salas 3D');
+  try {
+    const j = await apiPost({ api: 'guardar', sala: s });
+    s.modificado = j.modificado; SERVIDOR[s.id] = s;
+    Object.assign(sala, { origen: s.origen, modificado: s.modificado }); delete sala.auto;
+    sucio = false; pila = [JSON.stringify(sala)]; aviso(s.edificio ? 'Guardado. Todos ven ahora esta distribución.' : 'Proyecto guardado.');
+    listarProyectos(); origen();
+  } catch (e) {
+    aviso('No se pudo guardar: ' + (e.servidor ? e.message : 'sin conexión con el servidor.'), true);
+    if (vencio(e)) sesionVencida(e);
+  }
+  guardarServidor.ocupado = false; edbar(); barra();
+}
+/** El ingreso venció con cambios a medias: se guardan en este navegador y se ofrecen al volver a entrar. */
+function sesionVencida(e) {
+  if (!sucio) return cerrarSesion(e.message);
+  const c = tarjeta('<h3>Tu ingreso venció</h3><p>Los cambios de esta sala siguen aquí. Entra de nuevo con tu cuenta NEB para guardarlos.</p><button class="pri">Entrar de nuevo</button>'); c.querySelector('button').onclick = ingresar;
+}
+const salirSinGuardar = () => !sucio || confirm('Hay cambios sin guardar en esta sala.\n¿Descartarlos?');
+addEventListener('beforeunload', e => { if (sucio && !ingresar.yendo) { e.preventDefault(); e.returnValue = ''; } });
+function acceso() {
+  document.body.classList.toggle('neb', !!USUARIO);
+  const panelA = PANEL_URL + '?' + new URLSearchParams(Object.assign(K ? { k: K } : {}, sala && sala.edificio ? { edif: sala.edificio } : {}));
+  $('acceso').innerHTML = `<div class="sub" style="margin-bottom:6px">Entraste como <b style="color:var(--texto)">${esc(USUARIO || NOMBRE)}</b>.${USUARIO ? ' Puedes editar las salas.' : DATOS.edificios.length > 1 ? ' Ves tus ' + DATOS.edificios.length + ' instalaciones.' : ''}</div>
+    ${USUARIO ? '<button id="ac-ed" class="solo-ver pri" style="margin-bottom:6px">✎ Editar esta sala</button>' : ''}
+    <div class="fila"><a class="boton" id="ac-panel" href="${esc(panelA)}" target="_blank" rel="noopener">Panel de activos</a><button id="ac-sal">Salir</button></div>`;
+  $('ac-panel').onclick = () => { if (K && sala) $('ac-panel').href = PANEL_URL + '?' + new URLSearchParams({ k: K, edif: sala.edificio }); };
+  if ($('ac-ed')) $('ac-ed').onclick = () => { if (movil()) panel(false); editar(true); };
+  $('ac-sal').onclick = () => { if (sucio && !confirm('Hay cambios sin guardar.\n¿Salir y descartarlos?')) return; if (!confirm(USUARIO ? '¿Cerrar tu sesión en este navegador?' : '¿Salir? Para volver a entrar necesitarás abrir otra vez tu link.')) return; cerrarSesion(); };
+}
+
+// ───────────────────────── Ficha del equipo ─────────────────────────
+// las OT de Fieldbeat son un número (23130); las de OT NEB llevan prefijo (OT-23508)
+const rot = ot => 'OT ' + String(ot).replace(/^OT[-\s]*/i, '');
+const conOT = txt => esc(txt).replace(/OT\s(OT-\d{3,})|OT\s?(\d{3,})/g, (m, a, b) => `<a class="ot" data-ot="${a || b}">${rot(a || b)}</a>`);
+function enlazarOT(el) { el.querySelectorAll('[data-ot]').forEach(a => a.onclick = ev => { ev.stopPropagation(); abrirOT(a.dataset.ot); }); }
+const UNIDAD = v => /^Temp/.test(v) ? '°C' : /^Presi/.test(v) ? 'bar' : /^Amper/.test(v) ? 'A' : /^Frec/.test(v) ? 'Hz' : '';
+const nf = n => String(Math.round(n * 100) / 100).replace('.', ',');
+/** Por qué el equipo está con falla: la nota del estado; si no la hay, la falla sin solución más cercana a esa OT. */
+function motivo(q, cod) {
+  if (q.nota) return q.nota;
+  if (!/Falla/.test(q.est)) return '';
+  const lim = q.fe ? new Date(new Date(q.fe).getTime() - 90 * 864e5).toISOString().slice(0, 10) : '';
+  const f = fallasDe(cod).find(x => !x.s && x.f >= lim);
+  return f ? f.d : '';
+}
+const htmlFalla = (x, grupo) => `<div class="hist" style="border-color:${x.s ? 'var(--ok)' : 'var(--falla)'}"><b>${fF(x.f)}</b> <small><a class="ot" data-ot="${esc(x.ot)}">${esc(rot(x.ot))}</a>${x.pr ? ' · ' + esc(x.pr) : ''}${grupo ? ' · anotada a todo el grupo' : ''}</small><br>${esc(x.d)}${x.u ? ' <small>(' + esc(x.u) + ')</small>' : ''}${x.s ? '<br><small>Solución: ' + esc(x.s) + '</small>' : ''}</div>`;
+/** Manual, ficha técnica y catálogo del fabricante para la marca y serie del equipo (enlaces al sitio oficial). */
+const TIPO_DOC = { manual: 'Manual', ficha: 'Ficha técnica', catalogo: 'Catálogo' };
+function docsHtml(it) {
+  const c = cat(it), docs = (c && c.docs) || [], mm = [it.marca, it.modelo].filter(Boolean).join(' ');
+  if (!docs.length && !mm) return '';
+  const orden = { manual: 0, ficha: 1, catalogo: 2 };
+  const l = docs.slice().sort((a, b) => (orden[a.tipo] || 0) - (orden[b.tipo] || 0)).slice(0, 5).map(x => `<a class="doc" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(TIPO_DOC[x.tipo] || 'Documento')}</b><span>${esc(x.titulo || '')}</span></a>`).join('');
+  const busca = mm ? `<a class="doc tenue" href="https://www.google.com/search?q=${encodeURIComponent(mm + ' manual ficha técnica pdf')}" target="_blank" rel="noopener"><b>Buscar</b><span>${esc(mm)} en la web</span></a>` : '';
+  return `<h4>Manual y ficha técnica</h4>${c && c.serie ? `<div class="sub" style="margin:0 0 4px">${esc(c.marca)} · serie ${esc(c.serie)}${c.nota && NEB ? ' · ' + esc(c.nota) : ''}</div>` : ''}<div class="docs">${l}${l ? '' : '<div class="sub" style="margin:0 0 4px">Aún no hay un documento del fabricante enlazado para este modelo.</div>'}${busca}</div>`;
+}
+function ficha(it, q) {
+  const h = [`<h3>${esc(it.nombre)}</h3><div class="sub" style="margin-bottom:6px">${esc(FAM[it.fam].n)}${it.codigo ? ' · ' + esc(it.codigo) : ''}</div>`];
+  if (!q) {
+    if (FAM[it.fam].estructura) return h.join('');
+    const dm = [it.marca, it.modelo].filter(Boolean).join(' · '); if (dm) h.push(`<div class="dato">${esc(dm)}</div>`);
+    if (NEB) h.push(`<div class="nota">${it.refCodigo ? 'Está en el inventario como ' + esc(it.refCodigo) + '; aquí se dibuja como referencia.' : it.extra ? 'Se ve en las fotos de las OT, pero no está en el inventario de activos.' : 'Sin enlazar a un activo del inventario.'}</div>`);
+    if (it.nota) h.push(`<div class="dato">${esc(it.nota)}</div>`);
+    h.push(docsHtml(it));
+    const fx = (sala.fotosEq || {})[it.id] || []; if (fx.length) h.push('<h4>Fotos reales (OT)</h4><div class="fotoeq">' + fx.slice(0, 6).map(u => `<img data-foto="${esc(u)}" alt="">`).join('') + '</div>');
+    return h.join('');
+  }
+  const dias = q.fe ? Math.floor((Date.now() - new Date(q.fe).getTime()) / 864e5) : null;
+  h.push(`<div><span class="estado" style="background:${ESTADOS[q.est] || '#55657a'}">${esc(q.est || 'Sin registro')}</span> <span class="sub">${q.fe ? fF(q.fe) : 'aún no aparece en una pauta'}${q.fu ? ' · ' + conOT(q.fu) : ''}</span></div>`);
+  const mo = motivo(q, it.codigo);
+  if (mo) h.push(`<div class="nota">${conOT(mo)}</div>`);
+  else if (/Falla/.test(q.est)) h.push('<div class="nota">La OT marcó el equipo con falla sin detallar el motivo.</div>');
+  if (dias != null && dias > 120) h.push(`<div class="dato" style="color:var(--obs)">Sin registro desde hace ${dias} días.</div>`);
+  const d = [q.ma, q.mo, q.cap, q.serie && 'serie ' + q.serie, q.anio && 'año ' + q.anio].filter(Boolean).join(' · ');
+  if (d) h.push(`<div class="dato">${esc(d)}</div>`);
+  h.push(docsHtml(it));
+  if (q.med) h.push(`<div class="dato"><b>Mediciones</b> <small style="color:var(--tenue)">${fF(q.med.f)} · <a class="ot" data-ot="${esc(q.med.ot)}">${esc(rot(q.med.ot))}</a></small><br>${Object.keys(q.med.v).map(k => esc(k) + ' ' + nf(q.med.v[k]) + ' ' + UNIDAD(k)).join(' · ')}</div>`);
+  const fq = sala.fotosEq || {}, fl = (fq[it.codigo] || []).concat(fq[grupoDe(it.codigo)] || []);
+  if (fl.length) h.push('<h4>Fotos reales (OT)</h4><div class="fotoeq">' + fl.slice(0, 6).map(u => `<img data-foto="${esc(u)}" alt="">`).join('') + '</div>');
+  const pe = pendDe(it.codigo), fa = fallasDe(it.codigo), ot = otsDe(it.codigo);
+  if (pe.length) h.push('<h4>Pendientes</h4>' + pe.map(x => `<div class="hist" style="border-color:var(--obs)"><b>${esc(x.pr ? 'Prioridad ' + x.pr.toLowerCase() : 'Pendiente')}</b>${x.es && x.es !== 'Abierto' ? ' <small>' + esc(x.es) + '</small>' : ''}<br>${conOT(x.t)} <small>${conOT(x.o)}</small></div>`).join(''));
+  if (fa.length) h.push(`<h4>Fallas registradas (${fa.length})</h4>` + fa.slice(0, 5).map(x => htmlFalla(x, !x.eq.includes(it.codigo))).join(''));
+  if (ot.length) h.push('<h4>Órdenes de trabajo</h4>' + ot.slice(0, 5).map(o => `<div class="hist"><a class="ot" data-ot="${esc(o.ot)}">${esc(rot(o.ot))}</a> <small>${fF(o.f)}${o.cl ? ' · ' + esc(o.cl) : ''}</small><br>${esc(o.d || o.tr)}</div>`).join(''));
+  return h.join('');
+}
+function propiedades() {
+  const p = $('prop'); if (!sel) { p.style.display = 'none'; return; }
+  const q = activo(sel.codigo);
+  p.style.display = 'block';
+  p.innerHTML = '<button class="x" id="p-cerrar" title="Cerrar">×</button>' + ficha(sel, q) + (FAM[sel.fam].estructura ? '' : '<div class="pasos"><button id="p-ant" title="Equipo anterior del listado">‹ Anterior</button><button id="p-ver">Acercar</button><button id="p-sig" title="Equipo siguiente del listado">Siguiente ›</button></div>') + (EDIT ? formulario() : '');
+  if ($('p-ver')) { $('p-ver').onclick = () => enfocar(sel); const ir = n => { const l = ordenEquipos(), i = l.indexOf(sel), it = l[(i + n + l.length) % l.length]; seleccionar(it); enfocar(it); }; $('p-ant').onclick = () => ir(-1); $('p-sig').onclick = () => ir(1); }
+  $('p-cerrar').onclick = () => seleccionar(null);
+  enlazarOT(p);
+  verFotos(p); p.querySelectorAll('.fotoeq img').forEach(i => i.onclick = () => fotoGrande(i));
+  if (!EDIT) return;
+  const cambio = (id, f) => { const el = $(id); if (el) el.onchange = () => { f(el.value); acotar(sel); refrescarItem(sel); tocar(); }; };
+  cambio('p-nombre', v => { sel.nombre = v; p.querySelector('h3').textContent = v; });
+  cambio('p-marca', v => sel.marca = v); cambio('p-modelo', v => sel.modelo = v);
+  ['w', 'd', 'h', 'x', 'z', 'elev'].forEach(k => cambio('p-' + k, v => { const n = parseFloat(v); if (n > 0 || (n === 0 && 'xz'.includes(k)) || (n === 0 && k === 'elev')) sel[k] = n; }));
+  cambio('p-color', v => sel.color = parseInt(v.slice(1), 16));
+  cambio('p-var', v => { sel.variante = v; const dm = v === 'pie' ? [0.8, 1.1, 1.5] : v === 'colgada' ? [0.6, 0.45, 0.95] : FAM.CAL.dims; sel.w = dm[0]; sel.d = dm[1]; sel.h = dm[2]; sel.elev = v === 'colgada' ? 1.25 : 0; setTimeout(propiedades); });
+  $('p-cod').onchange = () => {
+    const a = activo($('p-cod').value); sel.codigo = a ? a.c : '';
+    if (a) { sel.nombre = a.e; sel.marca = a.ma; sel.modelo = a.mo; }
+    refrescarItem(sel); faltantes(); estadoSala(); tocar(); propiedades();
+  };
+  $('p-girar').onclick = girar; $('p-dup').onclick = duplicar; $('p-del').onclick = eliminar;
+}
+function formulario() {
+  const libres = activos().filter(a => a.f === sel.fam && (a.c === sel.codigo || !sala.items.some(i => i.codigo === a.c)));
+  return `<h4>Editar</h4>
+    <label>Activo del inventario</label>
+    <select id="p-cod"><option value="">— sin enlazar —</option>${libres.map(a => `<option value="${esc(a.c)}"${a.c === sel.codigo ? ' selected' : ''}>${esc(a.c)} · ${esc(a.e)}</option>`).join('')}</select>
+    <label>Nombre</label><input id="p-nombre" value="${esc(sel.nombre)}">
+    <div class="fila"><div><label>Marca</label><input id="p-marca" value="${esc(sel.marca)}"></div><div><label>Modelo</label><input id="p-modelo" value="${esc(sel.modelo)}"></div></div>
+    ${sel.fam === 'CAL' ? `<label>Tipo de caldera</label><select id="p-var"><option value="">Mural en bastidor</option><option value="colgada"${sel.variante === 'colgada' ? ' selected' : ''}>Mural colgada al muro</option><option value="pie"${sel.variante === 'pie' ? ' selected' : ''}>De pie</option></select>` : ''}
+    <div class="fila"><div><label>Ancho</label><input id="p-w" type="number" step="0.05" min="0.1" value="${sel.w}"></div><div><label>Fondo</label><input id="p-d" type="number" step="0.05" min="0.1" value="${sel.d}"></div><div><label>Alto</label><input id="p-h" type="number" step="0.05" min="0.1" value="${sel.h}"></div></div>
+    <div class="fila"><div><label>X (m)</label><input id="p-x" type="number" step="0.05" value="${sel.x}"></div><div><label>Z (m)</label><input id="p-z" type="number" step="0.05" value="${sel.z}"></div></div>
+    <div class="fila"><div><label>Altura de montaje (m)</label><input id="p-elev" type="number" step="0.05" min="0" value="${sel.elev || 0}"></div><div><label>Color</label><input id="p-color" type="color" style="height:31px;padding:2px" value="#${(sel.color != null ? sel.color : 0x888888).toString(16).padStart(6, '0')}"></div></div>
+    <div class="fila" style="margin-top:10px"><button id="p-girar">Girar</button><button id="p-dup">Duplicar</button><button id="p-del">Eliminar</button></div>`;
+}
+
+// ───────────────────────── Estado de la sala y órdenes de trabajo ─────────────────────────
+/** Equipos de la sala en el orden del listado: por tipo de equipo y número. */
+function ordenEquipos() { const fs = Object.keys(FAM); return sala.items.filter(i => !FAM[i.fam].estructura).sort((a, b) => fs.indexOf(a.fam) - fs.indexOf(b.fam) || (!a.codigo) - (!b.codigo) || String(a.codigo || a.nombre).localeCompare(String(b.codigo || b.nombre), 'es', { numeric: true })); }
+function listaEquipos() {
+  const todos = ordenEquipos(), pal = sinTilde($('eq-buscar').value).trim().split(/\s+/).filter(Boolean);
+  const txt = (i, q) => sinTilde([i.codigo, i.nombre, FAM[i.fam].n, i.marca, i.modelo, q && q.ma, q && q.mo, q ? q.est : 'sin inventariar'].join(' '));
+  const vis = todos.map(i => ({ i, q: activo(i.codigo) })).filter(x => pal.every(p => txt(x.i, x.q).includes(p)));
+  const aus = (sala.ausentes || []).map(a => a.codigo), fuera = pal.length || !NEB ? [] : activos().filter(a => a.s === sala.tipo && !aus.includes(a.c) && !sala.items.some(i => i.codigo === a.c || i.refCodigo === a.c));
+  $('sec-equipos').style.display = todos.length || fuera.length ? '' : 'none';
+  $('eq-cuenta').textContent = '(' + (pal.length ? vis.length + ' de ' : '') + todos.length + ')'; $('eq-buscar').style.display = todos.length > 8 ? '' : 'none';
+  let f = ''; const cuantos = {}; vis.forEach(x => cuantos[x.i.fam] = (cuantos[x.i.fam] || 0) + 1);
+  $('eq-lista').innerHTML = vis.map(({ i, q }) => {
+    const cab = i.fam !== f ? `<div class="g">${esc(FAM[i.fam].n)} · ${cuantos[i.fam]}</div>` : ''; f = i.fam;
+    const mm = q ? [q.ma, q.mo, q.cap].filter(Boolean).join(' · ') : [i.marca, i.modelo].filter(Boolean).join(' · ');
+    return cab + `<button data-id="${esc(i.id)}"${i === sel ? ' class="act"' : ''}><i style="background:${q ? ESTADOS[q.est] || '#6b7480' : 'transparent;box-shadow:inset 0 0 0 1.5px #6b7480'}"></i><span><b>${esc(i.codigo ? corto(i.codigo) : i.nombre)}</b><small title="${esc(mm)}">${esc(mm || (i.codigo ? i.nombre : FAM[i.fam].n))}</small></span><em>${esc(q ? q.est || 'Sin registro' : NEB ? 'Sin inventariar' : '')}</em></button>`;
+  }).join('') + (fuera.length ? `<div class="g">En el inventario, sin ubicar en la sala · ${fuera.length}</div>` + fuera.map(a => `<div class="fuera"><b>${esc(corto(a.c))}</b> ${esc([a.e, a.ma, a.mo].filter(Boolean).join(' · '))}</div>`).join('') : '') || '<div class="fuera">Ningún equipo coincide.</div>';
+}
+$('eq-buscar').oninput = listaEquipos;
+$('eq-lista').onclick = ev => { const b = ev.target.closest('button[data-id]'), it = b && sala.items.find(i => i.id === b.dataset.id); if (!it) return; if (movil()) panel(false); seleccionar(it); enfocar(it); };
+$('b-eq').onclick = () => { panel(true); $('sec-equipos').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+function estadoSala() {
+  listaEquipos();
+  const its = sala.items.filter(i => i.codigo && activo(i.codigo)); $('sec-estado').style.display = its.length ? '' : 'none';
+  if (its.length) {
+    const n = {}; its.forEach(i => { const e = activo(i.codigo).est || 'Sin registro'; n[e] = (n[e] || 0) + 1; });
+    $('resumen').innerHTML = Object.keys(ESTADOS).concat('Sin registro').filter(e => n[e]).map(e => `<span style="background:${ESTADOS[e] || '#6b7480'}">${e} ${n[e]}</span>`).join('');
+    const av = its.map(i => ({ i, q: activo(i.codigo), p: pendDe(i.codigo) })).filter(a => /Falla|Ausente/.test(a.q.est) || a.p.length)
+      .sort((a, b) => (/Off Falla/.test(b.q.est) - /Off Falla/.test(a.q.est)) || (/Falla/.test(b.q.est) - /Falla/.test(a.q.est)) || a.i.codigo.localeCompare(b.i.codigo));
+    $('avisos').innerHTML = av.map((a, k) => {
+      const mo = motivo(a.q, a.i.codigo);
+      return `<div class="av" data-k="${k}"><i style="background:${ESTADOS[a.q.est] || '#6b7480'}"></i><div><b>${esc(corto(a.i.codigo))} · ${esc(a.q.est || 'Sin registro')}</b>
+        ${mo ? esc(mo.length > 170 ? mo.slice(0, 170) + '…' : mo) : (/Falla/.test(a.q.est) ? 'La OT no detalla el motivo.' : '')}
+        ${a.p.map(x => `<div style="margin-top:3px"><span style="color:var(--obs)">Pendiente:</span> ${esc(x.t.length > 120 ? x.t.slice(0, 120) + '…' : x.t)}</div>`).join('')}
+        <small style="display:block;margin-top:2px">${a.q.fe ? fF(a.q.fe) : ''}${a.q.fu ? ' · ' + conOT(a.q.fu) : ''}</small></div></div>`;
+    }).join('') || '<div class="sub">Sin fallas ni pendientes abiertos en esta sala.</div>';
+    $('avisos').querySelectorAll('.av').forEach(d => d.onclick = () => { const it = av[+d.dataset.k].i; if (movil()) panel(false); seleccionar(it); enfocar(it); });
+    enlazarOT($('avisos'));
+  }
+  otsSala();
+}
+let otsTodas = false;
+function otsSala() {
+  const e = edifDe(sala.edificio);
+  const l = !e ? [] : (e.ots || []).filter(o => o.eq.length
+    ? o.eq.some(c => { const p = c.split('-'); return p[0] === sala.torre && FAM[p[1]] && FAM[p[1]].sala === sala.tipo; })
+    : (!o.t || o.t === sala.torre));
+  $('sec-ots').style.display = l.length ? '' : 'none';
+  const ver = otsTodas ? l : l.slice(0, 5);
+  $('ots').innerHTML = ver.map(o => `<div class="otf" data-ot="${esc(o.ot)}"><b>${esc(rot(o.ot))}</b> <small>${fF(o.f)}${o.cl ? ' · ' + esc(o.cl) : ''}</small><br>${esc(o.d || o.tr)}</div>`).join('')
+    + (l.length > ver.length ? `<button id="ots-mas">Ver las ${l.length} más recientes</button>` : '');
+  enlazarOT($('ots')); if ($('ots-mas')) $('ots-mas').onclick = () => { otsTodas = true; otsSala(); };
+}
+// ───────────────────────── Diagrama de flujo ─────────────────────────
+// Esquema de principio de cada torre, armado desde el inventario (y los equipos sin inventariar de la sala levantada).
+// Cada equipo es una ficha con el color de su estado; al tocarla se abre en la sala.
+function diagramaSVG(e) {
+  const W = 1060, hex = n => '#' + n.toString(16).padStart(6, '0'), col = c => hex(CIRC[c].color), out = []; let Y = 8;
+  const usados = new Set();
+  const bloque = (t, tipo) => {
+    const eq = e.equipos.filter(q => q.t === t && q.s === tipo), s = SERVIDOR[idSala(e, t, tipo)] || REALES[idSala(e, t, tipo)];
+    const ext = s ? s.items.filter(i => !i.codigo && FAM[i.fam] && !FAM[i.fam].estructura) : [];
+    if (!eq.length && !ext.length) return;
+    const g = [], fl = (s && s.flujo) || {}; let maxY = 0;
+    const nodo = (fams, x, y, w, titulo, forzar) => {
+      const fichas = [];
+      [].concat(fams).forEach(f => { eq.filter(q => q.f === f).sort((a, b) => a.n - b.n).forEach(q => fichas.push({ t: String(q.n).padStart(2, '0'), c: ESTADOS[q.est] || '#6b7480', cod: q.c, tip: q.e + (q.ma ? ' · ' + q.ma : '') + (q.mo ? ' ' + q.mo : '') + ' · ' + (q.est || 'Sin registro') }));
+        ext.filter(i => i.fam === f).forEach(i => fichas.push({ t: NEB ? 's/inv' : '–', c: '#3a424c', id: i.id, tip: i.nombre + (NEB ? ' (sin inventariar)' : '') })); });
+      if (!fichas.length && !forzar) return null;
+      const porFila = Math.max(1, Math.floor((w - 12) / 40)), filas = Math.ceil(fichas.length / porFila), h = 30 + Math.max(1, filas) * 22;
+      g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#1b1f24" stroke="#46505c"${forzar && !fichas.length ? ' stroke-dasharray="5 4"' : ''}/><text x="${x + 8}" y="${y + 16}" class="tn">${esc(titulo)}${fichas.length > 1 ? ' (' + fichas.length + ')' : ''}</text>`);
+      fichas.forEach((f, i) => { const cx = x + 8 + (i % porFila) * 40, cy = y + 24 + Math.floor(i / porFila) * 22;
+        g.push(`<g class="fi" data-t="${t}" data-s="${tipo}" data-cod="${esc(f.cod || '')}" data-id="${esc(f.id || '')}"><title>${esc(f.tip)}</title><rect x="${cx}" y="${cy}" width="36" height="18" rx="4" fill="${f.c}"/><text x="${cx + 18}" y="${cy + 13}" class="tf">${f.t}</text></g>`); });
+      maxY = Math.max(maxY, y + h); [].concat(fams).forEach(f => usados.add(t + tipo + f));
+      return { x, y, w, h, cx: x + w / 2, r: x + w, b: y + h };
+    };
+    const linea = (c, pts, flecha, punteada) => g.unshift(`<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c === '-' ? '#6b7480' : col(c)}" stroke-width="${c === '-' ? 1.5 : 3}"${punteada ? ' stroke-dasharray="6 4"' : ''}${flecha ? ` marker-end="url(#fl-${c === '-' ? 'X' : c})"` : ''}/>`);
+    const rotulo = (x, y, txt, anc, c) => g.push(`<text x="${x}" y="${y}" class="${c ? 'tb' : 'tr'}"${c ? ' fill="' + col(c) + '"' : ''} text-anchor="${anc || 'start'}">${esc(txt)}</text>`);
+    const nomT = Object.keys(e.torres || {}).length > 1 ? ((e.torres && e.torres[t]) || t) + ' · ' : '';
+    g.push(`<text x="20" y="20" class="tt">${esc(nomT + (tipo === 'CT' ? 'Central térmica' : 'Sala de bombas'))}</text>`);
+    if (tipo === 'CT') {
+      const y0 = 100;
+      const mga = nodo('MGA', 20, 36, 120, 'Medidor de gas'), tct = nodo(['TCT', 'TAB'], 160, 36, 160, 'Tableros');
+      const cal = nodo('CAL', 20, y0, 300, 'Calderas', true), bac = nodo('BAC', 20, cal.b + 24, 300, 'Bombas de caldera');
+      const eep = nodo('EEP', 20, (bac || cal).b + 24, 160, 'Expansión primario');
+      const agh = nodo('AGH', 380, y0, 110, 'Separador hidr.'), bpr = nodo('BPR', agh ? 505 : 380, y0, agh ? 135 : 260, 'Bombas primario');
+      const yIC = Math.max(y0 + 100, (bpr || { b: y0 }).b + 46);
+      const sinIC = !eq.some(q => q.f === 'IC') && !ext.some(i => i.fam === 'IC');
+      const ic = nodo('IC', 380, yIC, 260, sinIC ? (fl.separacion === 'aguja' ? 'Sin intercambiador: separación por aguja' : 'Sin intercambiador: calentamiento directo') : 'Intercambiadores de placas', true);
+      const bse = nodo('BSE', 700, y0, 300, 'Bombas secundario'), acu = nodo('ACU', 700, Math.max(yIC, (bse || { b: 0 }).b + 46), 300, 'Acumuladores de ACS', true);
+      const ees = nodo('EES', 700, acu.b + 24, 96, 'Exp. sanitario'), mag = nodo('MAG', 802, acu.b + 24, 96, 'Medidor agua'), bre = nodo('BRE', 904, acu.b + 24, 96, 'Recirculación');
+      if (mga) linea('GAS', [[mga.cx, mga.b], [mga.cx, cal.y - 2]], true);
+      // primario: calderas → (aguja) → bombas → intercambiador y vuelta
+      const xr = 350, pIda = [[cal.r, y0 + 16]]; if (agh) pIda.push([agh.x - 2, y0 + 16]);
+      if (bpr) { if (agh) linea('P_IDA', [[agh.r, y0 + 16], [bpr.x - 2, y0 + 16]], true); else pIda.push([bpr.x - 2, y0 + 16]); linea('P_IDA', pIda, true); linea('P_IDA', [[bpr.cx, bpr.b], [bpr.cx, ic.y - 2]], true); }
+      else { pIda.push([xr + 12, y0 + 16], [xr + 12, ic.y + 16], [ic.x - 2, ic.y + 16]); linea('P_IDA', pIda, true); }
+      if (agh) { linea('P_RET', [[ic.x, ic.y + 34], [agh.cx, ic.y + 34], [agh.cx, agh.b + 2]], true); linea('P_RET', [[agh.x, y0 + 34], [cal.r + 2, y0 + 34]], true); }   // el retorno vuelve a las calderas pasando por el separador
+      else linea('P_RET', [[ic.x, ic.y + 34], [xr, ic.y + 34], [xr, y0 + 34], [cal.r + 2, y0 + 34]], true);
+      if (bac) linea('P_RET', [[cal.cx, cal.b], [cal.cx, bac.y]]);
+      if (eep) linea('P_RET', [[eep.cx, (bac || cal).b], [eep.cx, eep.y]]);
+      // secundario
+      const xs = 670;
+      if (bse) { linea('ACS', [[ic.r, ic.y + 16], [xs, ic.y + 16], [xs, y0 + 16], [bse.x - 2, y0 + 16]], true); linea('ACS', [[bse.cx, bse.b], [bse.cx, acu.y - 2]], true); }
+      else linea('ACS', [[ic.r, ic.y + 16], [acu.x - 2, ic.y + 16 < acu.y ? acu.y + 16 : ic.y + 16]], true);
+      linea('AF', [[acu.x, acu.y + 34], [xs + 12, acu.y + 34], [xs + 12, ic.y + 34], [ic.r + 2, ic.y + 34]], true);
+      linea('ACS', [[acu.r, acu.y + 16], [W - 8, acu.y + 16]], true); rotulo(W - 10, acu.y + 9, 'SALIDA AGUA CALIENTE', 'end', 'ACS');
+      if (ees) linea('AF', [[ees.cx, ees.y], [ees.cx, acu.b + 2]], true);
+      if (mag) { linea('AF', [[mag.cx, mag.b + 26], [mag.cx, mag.b + 2]], true); linea('AF', [[mag.cx, mag.y], [mag.cx, acu.b + 2]], true); rotulo(mag.cx, mag.b + 40, 'ENTRADA AGUA FRÍA', 'middle', 'AF'); maxY = Math.max(maxY, mag.b + 44); }
+      if (bre) { linea('ACS', [[W - 8, bre.y + 30], [bre.r + 2, bre.y + 30]], true, true); linea('ACS', [[bre.cx, bre.y], [bre.cx, acu.b + 2]], true, true); rotulo(W - 10, bre.b + 14, 'RETORNO AGUA CALIENTE', 'end', 'ACS'); maxY = Math.max(maxY, bre.b + 18); }
+      // calefacción y solar
+      let yb = maxY + 26;
+      const bca = nodo('BCA', 380, Math.max(yb, ic.b + 26), 260, 'Bombas de calefacción');
+      if (bca) { linea('P_IDA', [[bca.cx, ic.b], [bca.cx, bca.y - 2]], true, true); linea('CAL_I', [[bca.r, bca.y + 16], [bca.r + 130, bca.y + 16]], true); linea('CAL_R', [[bca.r + 130, bca.y + 34], [bca.r + 2, bca.y + 34]], true); rotulo(bca.r + 8, bca.y + 9, 'Calefacción a departamentos'); }
+      const sol = nodo(['CTS', 'BSO', 'EXS'], 20, Math.max(yb, (eep || bac || cal).b + 26), 300, 'Sistema solar (centralita · bombas · expansión)');
+      if (sol) { linea('SOL', [[sol.r, sol.y + 16], [xr - 12, sol.y + 16]], true); rotulo(sol.x + 8, sol.b + 14, 'Captadores en cubierta → apoyo a la acumulación'); maxY = Math.max(maxY, sol.b + 18); }
+    } else {
+      const y0 = 50, cad = [nodo('EAP', 20, y0, 220, 'Estanques de agua potable'), nodo('BIM', 300, y0, 280, 'Bombas de impulsión', true), nodo('SBP', 640, y0, 130, 'Sistema de presión'), nodo('HNE', 810, y0, 150, 'Hidroneumáticos')].filter(Boolean);
+      cad.forEach((n, i) => { if (i) linea(i === 1 && cad[0].x === 20 ? 'ASP' : 'IMP', [[cad[i - 1].r, y0 + 16], [n.x - 2, y0 + 16]], true); });
+      const ult = cad[cad.length - 1]; linea('IMP', [[ult.r, y0 + 34], [W - 8, y0 + 34]], true); rotulo(W - 10, y0 + 50, 'Agua potable a departamentos', 'end');
+      const bim = cad.find(n => n.x === 300), yc = Math.max(...cad.map(n => n.b)) + 30;
+      [['TSB', 'Tablero'], ['VDF', 'Variadores'], ['PLC', 'PLC']].forEach(([f, n], i) => { const k = nodo(f, 300 + i * 95, yc, 90, n); if (k) linea('-', [[k.cx, k.y], [k.cx, bim.b]], false, true); });
+      const sen = nodo(['BSN', 'TSN'], 640, yc, 200, 'Sentina (bombas · tablero)'); if (sen) { linea('ASP', [[sen.r, sen.y + 16], [sen.r + 110, sen.y + 16]], true); rotulo(sen.r + 8, sen.y + 9, 'a alcantarillado'); }
+      const bin = nodo('BIN', 20, yc, 220, 'Bombas de incendio'); if (bin) { linea('INC', [[bin.cx, bin.b], [bin.cx, bin.b + 22]], true); rotulo(bin.cx + 8, bin.b + 18, 'red de incendio'); maxY = Math.max(maxY, bin.b + 26); }
+    }
+    // lo que no cupo en el esquema
+    const resto = [...new Set(eq.map(q => q.f).concat(ext.map(i => i.fam)))].filter(f => !usados.has(t + tipo + f));
+    let xo = 20; const yo = maxY + 24; resto.forEach(f => { const n = nodo(f, xo, yo, 150, FAM[f] ? FAM[f].n : f); if (n) xo += 160; });
+    (fl.notas || []).forEach((n, i) => { g.push(`<text x="20" y="${maxY + 22 + i * 15}" class="tr">• ${esc(n)}</text>`); }); maxY += (fl.notas || []).length * 15 + ((fl.notas || []).length ? 10 : 0);
+    out.push(`<g transform="translate(0,${Y})"><rect x="6" y="0" width="${W - 12}" height="${maxY + 14}" rx="10" fill="#14171a" stroke="#2a3038"/>${g.join('')}</g>`); Y += maxY + 30;
+  };
+  torresDe(e).forEach(t => ['CT', 'SB'].forEach(tipo => bloque(t, tipo)));
+  const leyC = ['GAS', 'P_IDA', 'P_RET', 'ACS', 'AF', 'ASP'].map((c, i) => `<line x1="${20 + i * 150}" y1="${Y + 8}" x2="${50 + i * 150}" y2="${Y + 8}" stroke="${col(c)}" stroke-width="3"/><text x="${56 + i * 150}" y="${Y + 12}" class="tr">${esc(CIRC[c].n)}</text>`).join('');
+  const leyE = Object.keys(ESTADOS).concat('Sin registro').map((k, i) => `<rect x="${20 + i * 130}" y="${Y + 24}" width="14" height="12" rx="3" fill="${ESTADOS[k] || '#6b7480'}"/><text x="${40 + i * 130}" y="${Y + 34}" class="tr">${k}</text>`).join('');
+  const marcas = Object.keys(CIRC).map(c => `<marker id="fl-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${col(c)}"/></marker>`).join('');
+  const H = Y + 46;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Montserrat, Arial, sans-serif"><style>.tt{font-size:14px;font-weight:700;fill:#e6c02a}.tn{font-size:11px;font-weight:600;fill:#d5dae0}.tf{font-size:10px;font-weight:700;fill:#101214;text-anchor:middle}.tr{font-size:10.5px;fill:#9aa3ad}.tb{font-size:11px;font-weight:700;letter-spacing:.03em}.fi{cursor:pointer}</style><defs>${marcas}</defs><rect width="${W}" height="${H}" fill="#101214"/>${out.join('')}${leyC}${leyE}</svg>`;
+}
+function diagrama() {
+  const e = sala && edifDe(sala.edificio); if (!e) { aviso('El diagrama de flujo se arma para las salas de un edificio.'); return; }
+  if (FP.on) recorrer(false); if (movil()) panel(false);
+  const svg = diagramaSVG(e), pl = (window.SALAS_PLANOS || {})[e.clave] || [];
+  const t = tarjeta(`<div class="fila" style="align-items:center;flex:none"><h3 style="flex:5">Diagrama de flujo · ${esc(e.nombre)}</h3><button id="dg-bajar">Descargar</button><button data-cerrar="1">Cerrar</button></div>
+    <div class="sub" style="margin:2px 0 8px">Esquema de principio armado desde el inventario: muestra cómo se conectan los equipos, no el trazado real de las cañerías. Toca un equipo para verlo en la sala.</div>
+    ${pl.length ? `<div class="planos"><b>Diagrama de flujo dibujado por NEB</b>${pl.map((x, i) => `<a class="boton pri" href="${esc(x.a)}" target="_blank" data-i="${i}" title="${esc(x.p + (x.ej ? ' · refacción en ejecución: muestra el proyecto' : ' · refacción terminada') + (x.ab ? ' · As Built' : ''))}">${esc(x.t || 'Abrir plano')}${x.ab ? ' · As Built' : ''}<small>${esc(x.p)}${x.ej ? ' · en ejecución' : ''}</small></a>`).join('')}</div>` : ''}
+    <div class="lienzo">${svg}</div>`, 'diag');
+  t.querySelectorAll('.planos a').forEach(a => a.onclick = ev => {
+    if (movil()) return;   // en el teléfono se abre el PDF en otra pestaña
+    ev.preventDefault(); const x = pl[+a.dataset.i];
+    const v = tarjeta(`<div class="fila" style="align-items:center"><h3 style="flex:4">Diagrama de flujo NEB · ${esc(e.nombre)}${x.t ? ' · ' + esc(x.t) : ''}</h3><a class="boton" href="${esc(x.a)}" target="_blank">Abrir aparte</a><button id="dg-volver">Volver</button></div><iframe src="${esc(x.a)}"></iframe>`, 'pdf');
+    v.querySelector('#dg-volver').onclick = diagrama;
+  });
+  t.querySelector('#dg-bajar').onclick = () => bajar('Diagrama de flujo - ' + e.nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ -]+/g, '') + '.svg', URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
+  t.querySelectorAll('.fi').forEach(f => f.onclick = () => {
+    const d = f.dataset; if (sucio && (sala.torre !== d.t || sala.tipo !== d.s)) return;
+    cerrarVisor(); if (sala.torre !== d.t || sala.tipo !== d.s) abrirEdificio(e.clave, d.t, d.s);
+    const it = sala.items.find(i => (d.cod && i.codigo === d.cod) || (d.id && i.id === d.id)); if (it) { seleccionar(it); enfocar(it); }
+  });
+}
+function tarjeta(html, clase) { const v = $('visor'); v.innerHTML = `<div class="tarjeta ${clase || ''}">${html}</div>`; v.style.display = 'flex'; return v.firstChild; }
+let pdfUrl = '';
+function cerrarVisor() { const v = $('visor'); v.style.display = 'none'; v.innerHTML = ''; if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = ''; } }
+$('visor').onclick = e => { if (e.target === $('visor') || e.target.tagName === 'IMG' || e.target.dataset.cerrar) cerrarVisor(); };
+function abrirOT(ot) {
+  const e = sala && edifDe(sala.edificio); if (!e) return;
+  ot = String(ot); if (movil()) panel(false);
+  const o = (e.ots || []).find(x => x.ot === ot), fs = (e.fallas || []).filter(f => f.ot === ot), fecha = o ? o.f : (fs[0] ? fs[0].f : '');
+  const eqs = [...new Set((o ? o.eq : []).concat(...fs.map(f => f.eq)))];
+  const t = tarjeta(`<h3>${esc(rot(ot))}</h3>
+    <div class="sub">${esc(e.nombre)}${fecha ? ' · ' + fF(fecha) : ''}${o && o.cl ? ' · ' + esc(o.cl) : ''}</div>
+    ${o && o.d ? `<p><b>${esc(o.d)}</b></p>` : ''}${o && o.tr ? `<p>${esc(o.tr)}</p>` : ''}
+    ${fs.length ? '<h4 style="margin:10px 0 2px;font-size:11px;color:var(--tenue);text-transform:uppercase">Fallas informadas en esta OT</h4>' + fs.map(x => `<div class="hist" style="border-color:${x.s ? 'var(--ok)' : 'var(--falla)'}">${esc(x.d)}${x.u ? ' <small>(' + esc(x.u) + ')</small>' : ''}${x.s ? '<br><small>Solución: ' + esc(x.s) + '</small>' : ''}</div>`).join('') : ''}
+    ${eqs.length ? `<div class="sub" style="margin-top:8px">Equipos: ${eqs.map(esc).join(', ')}</div>` : ''}
+    ${!o && !fs.length ? '<p class="sub">Esta OT no está entre las más recientes del edificio; el informe se puede abrir igual.</p>' : ''}
+    <div id="ot-pdf" style="margin-top:12px"></div>
+    <button data-cerrar="1" style="margin-top:8px">Cerrar</button>`);
+  const z = t.querySelector('#ot-pdf');
+  z.innerHTML = '<button class="pri">Ver informe PDF</button>'; z.firstChild.onclick = () => verPdf(ot, z);
+}
+async function verPdf(ot, z) {
+  z.innerHTML = '<div class="sub">Cargando el informe…</div>';
+  try {
+    const j = await apiPost({ api: 'pdf', clave: sala.edificio, ot });
+    const bytes = Uint8Array.from(atob(j.b64), c => c.charCodeAt(0));
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    if (movil()) z.innerHTML = `<a class="boton pri" href="${pdfUrl}" target="_blank" download="${esc(j.nombre)}">Abrir ${esc(j.nombre)}</a>`;
+    else { const u = pdfUrl; pdfUrl = ''; tarjeta(`<div class="fila" style="align-items:center"><h3 style="flex:4">${esc(j.nombre)}</h3><a class="boton" href="${u}" download="${esc(j.nombre)}">Descargar</a><button data-cerrar="1">Cerrar</button></div><iframe src="${u}"></iframe>`, 'pdf'); pdfUrl = u; }
+  } catch (e) {
+    z.innerHTML = `<div class="sub" style="color:var(--falla)">${esc(e.servidor ? e.message : 'No se pudo leer el informe (sin conexión con el servidor).')}</div>`;
+    if (vencio(e)) sesionVencida(e);
+  }
+}
+function fotos() {
+  const f = sala.fotos || []; $('sec-fotos').style.display = f.length ? '' : 'none';
+  $('fotos').innerHTML = f.map(u => `<img data-foto="${esc(u)}" alt="" style="width:100%;height:64px;object-fit:cover;border-radius:4px;cursor:zoom-in">`).join('');
+  verFotos($('fotos')); $('fotos').querySelectorAll('img').forEach(i => i.onclick = () => { if (movil()) panel(false); fotoGrande(i); });
+}
+function faltantes() {
+  const f = activos().filter(a => a.s === sala.tipo && !sala.items.some(i => i.codigo === a.c));
+  $('sec-faltan').style.display = f.length ? '' : 'none';
+  $('faltan').innerHTML = f.map(a => `<button data-c="${esc(a.c)}" title="${esc(a.e + ' ' + a.ma + ' ' + a.mo)}">${esc(corto(a.c))}</button>`).join('');
+  $('faltan').querySelectorAll('button').forEach(b => b.onclick = () => { const a = activo(b.dataset.c); agregar(a.f, deActivo(a)); });
+}
+function barra() {
+  if (!sala) return;
+  const enl = sala.items.filter(i => i.codigo).length, falla = sala.items.filter(i => { const q = activo(i.codigo); return q && /Falla/.test(q.est); }).length;
+  $('barra').textContent = `${sala.nombre} · ${[sala.ancho, sala.fondo, sala.alto].map(m => Math.round(m * 100) / 100).join(' × ')} m · ${sala.items.filter(i => !FAM[i.fam].estructura).length} equipos` + (enl ? ` · ${enl} enlazados al inventario` : '') + (falla ? ` · ${falla} con falla` : '');
+}
+function origen() {
+  const e = edifDe(sala.edificio), n = sala.items.filter(i => !FAM[i.fam].estructura).length;
+  $('origen').textContent = !e ? 'Proyecto de sala nueva (no pertenece a un edificio).'
+    : !n ? `Este edificio no registra equipos de ${sala.tipo === 'CT' ? 'central térmica' : 'sala de bombas'} en esta torre.`
+    : SERVIDOR[sala.id] && !sala.auto ? `Distribución guardada por NEB${sala.modificado ? ' el ' + fF(sala.modificado) : ''}.`
+    : sala.auto ? !NEB ? 'Los equipos son los reales; su ubicación y las medidas de la sala son referenciales.' : 'Distribución automática a partir del inventario: los equipos son los reales, pero posiciones y medidas son referenciales (falta levantar la sala).'
+    : NEB ? 'Sala ' + (sala.origen || 'levantada por NEB') + '.' : 'Modelo hecho por NEB a partir de sus visitas técnicas.';
+  const au = sala.ausentes || [];   // equipos que el inventario tiene y que en la sala no existen
+  if (au.length) $('origen').innerHTML = esc($('origen').textContent) + `<div style="margin-top:6px;color:var(--obs)">En el inventario, pero no están en la sala (${au.length}):</div>` + au.map(a => `<div style="margin-top:2px"><b>${esc(corto(a.codigo))}</b> · ${esc(a.motivo || '')}</div>`).join('');
+}
+function pie() {
+  const v = sala && VIVO[sala.edificio];
+  const txt = !sala || !sala.edificio ? '' : v && v.cargando ? ' · leyendo el estado actual…'
+    : v && v.ok ? ' · estado leído de Faro a las ' + new Date(v.generado || v.t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false })
+    : ' · sin conexión: se muestra lo último que se leyó';
+  $('pie').textContent = DATOS.edificios.length + (DATOS.edificios.length === 1 ? ' edificio' : ' edificios') + txt;
+}
+function listarProyectos() {
+  const ids = Object.keys(SERVIDOR).filter(id => id.indexOf('proyecto|') === 0).sort((a, b) => (SERVIDOR[b].modificado || '').localeCompare(SERVIDOR[a].modificado || ''));
+  $('guardadas').innerHTML = '<option value="">' + (ids.length ? `— ${ids.length} proyecto(s) —` : '— ninguno todavía —') + '</option>' + ids.map(id => `<option value="${esc(id)}"${sala && sala.id === id ? ' selected' : ''}>${esc(SERVIDOR[id].nombre)}</option>`).join('');
+}
+
+// ───────────────────────── Abrir salas ─────────────────────────
+/** Pinta la sala actual en el panel y en la escena (sin tocar el historial de cambios). */
+function mostrar() {
+  ['nombre', 'ancho', 'fondo', 'alto'].forEach(k => $(k).value = sala[k]);
+  const e = edifDe(sala.edificio); $('edif-nombre').textContent = e ? e.nombre : 'Elegir edificio…'; if (typeof listaEdificios === 'function') listaEdificios();
+  llenarTorres(e); if (e) $('torre').value = sala.torre;
+  const conCS = sala.tipo === 'CS' || (e && (SERVIDOR[idSala(e, sala.torre, 'CS')] || REALES[idSala(e, sala.torre, 'CS')]));
+  $('tipo').innerHTML = '<option value="CT">Central térmica</option><option value="SB">Sala de bombas</option>' + (conCS ? '<option value="CS">Cubierta solar</option>' : '');
+  $('tipo').value = sala.tipo;
+  catalogo(); redibujar(); propiedades(); fotos(); origen(); edbar(); pie(); listarProyectos();
+}
+function abrir(s, encuadrar) {
+  sala = s; sel = null; sucio = false; $('eq-buscar').value = ''; pila = [JSON.stringify(s)]; otsTodas = false;
+  mostrar();
+  if (FP.on && encuadrar === false) { if (choca(FP.pos.x, FP.pos.z)) { const p = lugarLibre(); FP.pos.set(p[0], OJOS, p[1]); } }
+  else { if (FP.on) recorrer(false); if (encuadrar !== false) vista('iso', 0); }
+  try { history.replaceState(null, '', location.pathname + (s.edificio ? '?' + new URLSearchParams({ edif: s.edificio, torre: s.torre, sala: s.tipo }) : '')); } catch (e) {}
+}
+const torresDe = e => { const t = [...new Set(e.equipos.map(q => q.t))]; return t.length ? t : Object.keys(e.torres || {}); };
+function llenarTorres(e) {
+  const ts = e ? torresDe(e) : [];
+  $('torre').innerHTML = ts.map(t => `<option value="${t}">${esc((e.torres && e.torres[t]) || t)}</option>`).join('') || '<option value="">—</option>';
+}
+function catalogo() {
+  const fams = Object.keys(FAM).filter(f => !FAM[f].sala || FAM[f].sala === sala.tipo);
+  $('cat').innerHTML = fams.map(f => `<button data-f="${f}" title="${esc(FAM[f].n)}"><b>${f}</b>${esc(FAM[f].n)}</button>`).join('');
+  $('cat').querySelectorAll('button').forEach(b => b.onclick = () => agregar(b.dataset.f));
+  const cs = [...new Set((sala.tipo === 'CT' ? ['GAS', 'P_IDA', 'P_RET', 'ACS', 'AF'] : sala.tipo === 'CS' ? ['SOL'] : ['ASP', 'IMP']).concat((sala.tubos || []).filter(t => t.color == null && CIRC[t.c]).map(t => t.c)))];
+  $('leyenda').innerHTML = cs.map(c => `<span><i style="background:#${CIRC[c].color.toString(16).padStart(6, '0')}"></i>${CIRC[c].n}</span>`).join('');
+}
+const idSala = (e, torre, tipo) => `${e.clave}|${torre}|${tipo}`;
+function salaAuto(e, torre, tipo) {
+  const nomT = Object.keys(e.torres || {}).length > 1 ? ' · ' + ((e.torres && e.torres[torre]) || torre) : '';
+  return armar(e.equipos.filter(q => q.t === torre && q.s === tipo), tipo, { id: idSala(e, torre, tipo), edificio: e.clave, torre, auto: true,
+    nombre: `${e.nombre}${nomT} · ${tipo === 'CT' ? 'Central térmica' : 'Sala de bombas'}` });
+}
+/** Lo que determina cómo se dibuja una sala (para saber si hay que rearmarla). */
+const forma = s => JSON.stringify([s.id, s.ancho, s.fondo, s.alto, s.tubos || 0, s.items.map(i => Object.keys(i).filter(k => k !== 'id').sort().map(k => i[k]))]);
+const salaDe = (e, torre, tipo) => { const id = idSala(e, torre, tipo); return SERVIDOR[id] ? copia(SERVIDOR[id]) : REALES[id] ? copia(REALES[id]) : salaAuto(e, torre, tipo); };
+/** Lo que se ve de una sala: la guardada por NEB; si no, la levantada desde fotos; si no, la distribución automática. */
+async function abrirEdificio(clave, torre, tipo, encuadrar) {
+  const e = edifDe(clave), turno = abrirEdificio.n = (abrirEdificio.n || 0) + 1; if (!e) return;
+  if (!VIVO[clave] || !VIVO[clave].generado) {
+    cargando('Abriendo ' + e.nombre + '…');
+    try { await traer(clave); } catch (x) {
+      if (turno !== abrirEdificio.n) return; cargando('');
+      if (vencio(x)) return cerrarSesion(x.message);
+      const c = tarjeta(`<h3>No se pudo abrir ${esc(e.nombre)}</h3><p>${esc(x.servidor ? x.message : 'No hay conexión con el servidor de NEB. Revisa tu internet e intenta de nuevo.')}</p><div class="fila"><button class="pri">Reintentar</button><button data-cerrar="1">Cerrar</button></div>`);
+      c.querySelector('.pri').onclick = () => { cerrarVisor(); abrirEdificio(clave, torre, tipo, encuadrar); }; return;
+    }
+    if (turno !== abrirEdificio.n) return; cargando('');
+  }
+  abrirYa(clave, torre, tipo, encuadrar);
+}
+function abrirYa(clave, torre, tipo, encuadrar) {
+  const e = edifDe(clave); if (!e) return;
+  const ts = torresDe(e); if (!ts.includes(torre)) torre = ts[0] || 'ED';
+  const hay = t => e.equipos.some(q => q.t === torre && q.s === t);
+  if (tipo === 'CS' && !SERVIDOR[idSala(e, torre, 'CS')] && !REALES[idSala(e, torre, 'CS')]) tipo = '';
+  if (tipo !== 'CT' && tipo !== 'SB' && tipo !== 'CS') tipo = hay('CT') || !hay('SB') ? 'CT' : 'SB';
+  abrir(salaDe(e, torre, tipo), encuadrar);
+  cargarVivo(clave);
+}
+function nuevoProyecto(tipo) {
+  abrir(armar(listaTipo(tipo), tipo, { id: 'proyecto|p' + Date.now().toString(36) + '|' + tipo, nombre: 'Sala nueva ' + new Date().toLocaleDateString('es-CL') }));
+  if (EDIT) { sucio = true; edbar(); }
+}
+function sinTilde(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function listaEdificios() {
+  const q = sinTilde($('edif-buscar').value).trim().split(/\s+/).filter(Boolean);
+  const act = sala && sala.edificio;
+  const vis = DATOS.edificios.filter(e => { const n = sinTilde(e.nombre + ' ' + e.clave.replace(/_/g, ' ')); return q.every(p => n.includes(p)); });
+  $('edif-cuenta').textContent = q.length ? vis.length + ' de ' + DATOS.edificios.length + ' edificios' : DATOS.edificios.length + ' edificios';
+  $('lista-edif').innerHTML = vis.map(e => {
+    const nt = Object.keys(e.torres || {}).length, ne = (e.equipos || []).length || e.nEq || 0;
+    const foto = NEB && e.foto;
+    return `<button data-c="${esc(e.clave)}" role="option"${e.clave === act ? ' class="act"' : ''}><b>${esc(e.nombre)}</b><small>${nt > 1 ? nt + ' torres · ' : ''}${ne ? ne + ' equipos' : 'ver equipos'}</small>${foto ? '<em>desde fotos</em>' : ''}</button>`;
+  }).join('') || '<div class="sub" style="margin:6px 2px">Ningún edificio coincide.</div>';
+}
+function cajaEdificios(abierta) {
+  $('edif-caja').style.display = abierta ? 'block' : 'none'; $('edif').setAttribute('aria-expanded', abierta);
+  if (!abierta) return;
+  $('edif-buscar').value = ''; listaEdificios();
+  const a = $('lista-edif').querySelector('.act'); if (a) $('lista-edif').scrollTop = a.offsetTop - $('lista-edif').offsetTop - 40;
+  if (!movil()) $('edif-buscar').focus();
+}
+function elegirEdificio(clave) {
+  if (!edifDe(clave)) return;
+  if (!salirSinGuardar()) return;
+  cajaEdificios(false); if (movil()) panel(false); abrirEdificio(clave);
+}
+
+listaEdificios();
+$('edif').onclick = () => cajaEdificios($('edif-caja').style.display === 'none');
+$('edif-buscar').oninput = listaEdificios;
+$('edif-buscar').onkeydown = ev => { if (ev.key === 'Enter') { const b = $('lista-edif').querySelector('button'); if (b) elegirEdificio(b.dataset.c); } else if (ev.key === 'Escape') { ev.stopPropagation(); cajaEdificios(false); } };
+$('lista-edif').onclick = ev => { const b = ev.target.closest('button[data-c]'); if (b) elegirEdificio(b.dataset.c); };
+$('torre').onchange = () => { if (!sala || !sala.edificio) return; if (!salirSinGuardar()) return mostrar(); abrirEdificio(sala.edificio, $('torre').value, $('tipo').value); };
+$('tipo').onchange = () => { if (!salirSinGuardar()) return mostrar(); if (sala.edificio) abrirEdificio(sala.edificio, sala.torre, $('tipo').value); else nuevoProyecto($('tipo').value); };
+$('b-armar').onclick = () => {
+  const e = edifDe(sala.edificio); if (!EDIT || !e) return;
+  if (!confirm('¿Volver a distribuir automáticamente los equipos del inventario?\nReemplaza la distribución que estás viendo (puedes deshacerlo antes de guardar).')) return;
+  sala = salaAuto(e, sala.torre, sala.tipo); sel = null; mostrar(); tocar();
+};
+$('b-nueva').onclick = () => { if (EDIT && salirSinGuardar()) nuevoProyecto($('tipo').value); };
+$('guardadas').onchange = () => { const s = SERVIDOR[$('guardadas').value]; if (!s) return; if (!salirSinGuardar()) return mostrar(); abrir(copia(s)); };
+$('nombre').onchange = () => { sala.nombre = $('nombre').value; tocar(); };
+['ancho', 'fondo', 'alto'].forEach(k => $(k).onchange = () => { const n = parseFloat($(k).value); if (n >= 2) { sala[k] = n; sala.items.forEach(acotar); redibujar(); tocar(); } });
+['v-tub', 'v-etq', 'v-rot', 'v-est'].forEach(id => $(id).onchange = () => { dibujarTubos(); dibujarEstados(); dibujarEtiquetas(); });
+document.querySelectorAll('#vistas button[data-v]').forEach(b => b.onclick = () => vista(b.dataset.v));
+$('b-editar').onclick = () => editar(true);
+$('b-diag').onclick = diagrama;
+const movil = () => matchMedia('(max-width:760px)').matches;
+function panel(abierto) { document.getElementById('app').classList.toggle('cerrado', !abierto); tamano(); }
+$('b-panel').onclick = () => panel(document.getElementById('app').classList.contains('cerrado'));
+$('velo').onclick = () => panel(false);
+if (movil()) document.getElementById('app').classList.add('cerrado');
+function bajar(nombre, href) { const a = document.createElement('a'); a.download = nombre; a.href = href; a.click(); }
+const archivo = () => sala.nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ ·-]+/g, '').replace(/\s+/g, ' ').trim() || 'sala';
+$('b-png').onclick = () => { renderer.render(scene, camera); bajar(archivo() + '.png', renderer.domElement.toDataURL('image/png')); };
+$('b-exp').onclick = () => bajar(archivo() + '.json', URL.createObjectURL(new Blob([JSON.stringify(sala, null, 1)], { type: 'application/json' })));
+$('b-imp').onclick = () => $('f-imp').click();
+$('f-imp').onchange = async () => {
+  const f = $('f-imp').files[0]; if (!f || !EDIT) return;
+  try {
+    const s = JSON.parse(await f.text()); if (!Array.isArray(s.items) || !s.ancho) throw 0;
+    if (s.tipo !== sala.tipo) { alert('El archivo es de una ' + (s.tipo === 'CT' ? 'central térmica' : 'sala de bombas') + ': abre primero una sala de ese tipo.'); }
+    else { sala = Object.assign(s, { id: sala.id, edificio: sala.edificio, torre: sala.torre, nombre: sala.nombre }); delete sala.auto; sel = null; mostrar(); tocar(); }
+  } catch (e) { alert('El archivo no es una sala exportada desde aquí.'); }
+  $('f-imp').value = '';
+};
+$('b-borrar').onclick = async () => {
+  if (!EDIT || !SERVIDOR[sala.id]) return;
+  const proy = !sala.edificio;
+  if (!confirm(proy ? '¿Eliminar el proyecto "' + sala.nombre + '"?' : '¿Quitar la distribución guardada de esta sala?\nTodos volverán a ver la distribución de base.')) return;
+  try {
+    await apiPost({ api: 'eliminar', id: sala.id }); delete SERVIDOR[sala.id]; sucio = false; aviso('Listo.');
+    if (proy) abrirEdificio(DATOS.edificios[0].clave); else abrirEdificio(sala.edificio, sala.torre, sala.tipo, false);
+  } catch (e) { aviso('No se pudo: ' + (e.servidor ? e.message : 'sin conexión con el servidor.'), true); if (vencio(e)) sesionVencida(e); }
+};
+
+// ───────────────────────── Recorrido en primera persona ─────────────────────────
+// Caminar por la sala a la altura de los ojos: W A S D o flechas (en el teléfono, la palanca), arrastrar para mirar,
+// clic o toque en un equipo para abrir su ficha. No se atraviesan muros ni equipos.
+const FP = { on: false, yaw: 0, pitch: 0, pos: new THREE.Vector3(), teclas: {}, mov: [0, 0], vel: [0, 0], yawT: 0, pitchT: 0, ir: null, sobre: null };
+const OJOS = 1.62;
+const marcoH = new THREE.BoxHelper(new THREE.Object3D(), 0xffffff); marcoH.visible = false; scene.add(marcoH);
+function choca(x, z) {
+  if (x < 0.28 || z < 0.28 || x > sala.ancho - 0.28 || z > sala.fondo - 0.28) return true;
+  for (const it of sala.items) {
+    if ((it.elev || 0) > 1.95) continue;
+    const [w, d] = huella(it);
+    if (Math.abs(x - it.x) < w / 2 + 0.22 && Math.abs(z - it.z) < d / 2 + 0.22) return true;
+  }
+  return false;
+}
+function lugarLibre() {   // el punto libre más cercano al centro del muro del frente
+  const cx = sala.ancho / 2, cz = sala.fondo - 0.6; let mejor = null, dm = 1e9;
+  for (let x = 0.3; x <= sala.ancho - 0.3; x += 0.2) for (let z = 0.3; z <= sala.fondo - 0.3; z += 0.2) {
+    if (choca(x, z)) continue; const dd = (x - cx) ** 2 + (z - cz) ** 2; if (dd < dm) { dm = dd; mejor = [x, z]; }
+  }
+  return mejor || [cx, cz];
+}
+/** Desde dónde y hacia dónde parte el recorrido: el frente de la sala mirando al centro, salvo que un muro interior,
+ *  un bloque o un estanque tape la vista; ahí, el punto libre desde el que se ven más equipos. */
+function partida() {
+  const p = lugarLibre(), hacia = (q, x, z) => Math.atan2(q[0] - x, q[1] - z), base = [p, hacia(p, sala.ancho / 2, sala.fondo / 2)];
+  const tapan = sala.items.filter(i => i.fam === 'EAP' || (i.fam === 'PIL' && Math.max(i.w, i.d) > 1.2)); if (!tapan.length) return base;
+  const eq = sala.items.filter(i => !FAM[i.fam].estructura && i.fam !== 'EAP');
+  const altos = sala.items.filter(i => tapan.includes(i) || (i.h > 1.5 && Math.max(i.w, i.d) > 0.6));
+  const seVe = (q, i) => { const n = Math.ceil(Math.hypot(i.x - q[0], i.z - q[1]) / 0.15); for (let k = 1; k < n; k++) { const x = q[0] + (i.x - q[0]) * k / n, z = q[1] + (i.z - q[1]) * k / n; if (altos.some(m => { if (m === i) return false; const [w, d] = huella(m); return Math.abs(x - m.x) < w / 2 && Math.abs(z - m.z) < d / 2; })) return false; } return true; };
+  const cuantos = (q, yaw, v) => v.filter(i => { const l = Math.hypot(i.x - q[0], i.z - q[1]); if (l < 0.8 || l > 7) return false; let a = hacia(q, i.x, i.z) - yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) < 0.65; }).length;
+  const nota = cuantos(p, base[1], eq.filter(i => seVe(p, i))); if (nota >= eq.length * 0.4) return base;
+  let mejor = base, nm = nota;
+  for (let x = 0.4; x <= sala.ancho - 0.3; x += 0.5) for (let z = 0.4; z <= sala.fondo - 0.3; z += 0.5) {
+    if (choca(x, z)) continue; const q = [x, z], v = eq.filter(i => seVe(q, i));
+    for (let k = 0; k < 16; k++) { const y = k * Math.PI / 8, s = cuantos(q, y, v); if (s > nm) { nm = s; mejor = [q, y]; } }
+  }
+  return mejor;
+}
+function recorrer(on) {
+  if (on === FP.on || !sala) return;
+  if (on && EDIT) { aviso('Sal de la edición para recorrer la sala.'); return; }
+  FP.on = on; document.body.classList.toggle('fp', on); controls.enabled = !on; gTecho.visible = on; cambio3d(); gItems.traverse(murosInteriores); marcoH.visible = false; FP.sobre = null;
+  FP.teclas = {}; FP.mov = [0, 0];
+  if (on) {
+    seleccionar(null); if (movil()) panel(false);
+    const [p, yaw] = partida(); FP.pos.set(p[0], OJOS, p[1]); FP.yaw = FP.yawT = yaw; FP.pitch = FP.pitchT = -0.05; FP.vel = [0, 0]; FP.ir = null; viaje = null;
+    camera.fov = 72; camera.near = 0.05; camera.updateProjectionMatrix(); camera.rotation.order = 'YXZ';
+    $('fp-hud').firstElementChild.textContent = matchMedia('(pointer:coarse)').matches
+      ? 'Palanca: caminar · Arrastrar: mirar · Tocar un equipo: ficha' : 'W A S D o flechas: caminar · Arrastrar: mirar · Clic en un equipo: ficha · Esc: salir';
+  } else {
+    camera.fov = 45; camera.near = 0.1; camera.updateProjectionMatrix(); camera.rotation.order = 'XYZ'; vista('iso');
+  }
+  tamano();
+}
+function fpPaso(dt) {
+  const k = FP.teclas;
+  if (k.arrowleft) FP.yawT += 1.9 * dt; if (k.arrowright) FP.yawT -= 1.9 * dt;
+  let av = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0) - FP.mov[1], la = (k.d ? 1 : 0) - (k.a ? 1 : 0) + FP.mov[0];
+  const n = Math.hypot(av, la); if (n > 1) { av /= n; la /= n; }
+  if (n > 0.01) FP.ir = null;
+  // el paso acelera y frena, y la mirada sigue al cursor sin tirones
+  const kv = 1 - Math.exp(-dt * 10), km = 1 - Math.exp(-dt * (FP.ir ? 6 : 20)), v = k.shift ? 4 : 2.2;
+  FP.vel[0] += (av * v - FP.vel[0]) * kv; FP.vel[1] += (la * v - FP.vel[1]) * kv;
+  if (Math.abs(FP.yawT - FP.yaw) < 1e-4) FP.yaw = FP.yawT; else FP.yaw += (FP.yawT - FP.yaw) * km;
+  if (Math.abs(FP.pitchT - FP.pitch) < 1e-4) FP.pitch = FP.pitchT; else FP.pitch += (FP.pitchT - FP.pitch) * km;
+  if (FP.ir) { FP.pos.lerp(FP.ir, 1 - Math.exp(-dt * 4.5)); if (FP.pos.distanceTo(FP.ir) < 0.01) { FP.pos.copy(FP.ir); FP.ir = null; } }
+  else if (Math.hypot(FP.vel[0], FP.vel[1]) > 0.01) {
+    const s = Math.sin(FP.yaw), c = Math.cos(FP.yaw), a = FP.vel[0] * dt, l = FP.vel[1] * dt, nx = FP.pos.x + (-s * a + c * l), nz = FP.pos.z + (-c * a - s * l);
+    if (!choca(nx, FP.pos.z)) FP.pos.x = nx;      // se desliza a lo largo de los obstáculos
+    if (!choca(FP.pos.x, nz)) FP.pos.z = nz;
+  } else FP.vel = [0, 0];
+  camera.position.copy(FP.pos); camera.rotation.set(FP.pitch, FP.yaw, 0);
+}
+/** Recorriendo la sala y elegido un equipo: lleva a la persona al punto libre frente a él, mirándolo. */
+function fpIr(it) {
+  const f = it.rot * Math.PI / 2, ideal = 1.3 + Math.max(it.w, it.d) / 2; let m = null, nm = 1e9;
+  for (let x = 0.3; x <= sala.ancho - 0.3; x += 0.15) for (let z = 0.3; z <= sala.fondo - 0.3; z += 0.15) {
+    if (choca(x, z)) continue; const dx = x - it.x, dz = z - it.z, d = Math.hypot(dx, dz); let a = Math.atan2(dx, dz) - f; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+    const q = Math.abs(d - ideal) + a * 0.6; if (q < nm) { nm = q; m = [x, z]; }
+  }
+  if (!m) return; FP.ir = new THREE.Vector3(m[0], OJOS, m[1]); const dx = it.x - m[0], dz = it.z - m[1], y = Math.atan2(-dx, -dz);
+  FP.yawT = FP.yaw + Math.atan2(Math.sin(y - FP.yaw), Math.cos(y - FP.yaw)); FP.pitchT = Math.max(-0.9, Math.min(0.9, Math.atan2((it.elev || 0) + it.h / 2 - OJOS, Math.hypot(dx, dz)))); FP.vel = [0, 0];
+}
+let fpArr = null;
+function fpAbajo(e) { fpArr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; try { renderer.domElement.setPointerCapture(e.pointerId); } catch (x) {} }
+function fpMueve(e) {
+  if (fpArr) {
+    FP.yawT -= (e.clientX - fpArr.x) * 0.0045; FP.pitchT = Math.max(-1.2, Math.min(1.2, FP.pitchT - (e.clientY - fpArr.y) * 0.0045));
+    fpArr.x = e.clientX; fpArr.y = e.clientY; return;
+  }
+  if (e.pointerType !== 'mouse') return;
+  const it = itemEn(e); if (it === FP.sobre) return;   // resalta el equipo bajo el cursor
+  FP.sobre = it; const g = it && gItems.children.find(c => c.userData.item === it);
+  pintar = true; marcoH.visible = !!g; if (g) marcoH.setFromObject(g); renderer.domElement.style.cursor = g ? 'pointer' : '';
+}
+function fpArriba(e) {
+  const a = fpArr; fpArr = null; if (!a) return;
+  if (Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) seleccionar(itemEn(e));
+}
+addEventListener('keydown', e => { if (FP.on && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { const k = e.key.toLowerCase(); FP.teclas[k] = true; if (k.indexOf('arrow') === 0 || k === ' ') e.preventDefault(); } });
+addEventListener('keyup', e => { FP.teclas[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { FP.teclas = {}; });
+{ // palanca para caminar en pantallas táctiles
+  const j = $('joy'), p = j.firstElementChild; let id = null;
+  const mover = e => { const r = j.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } FP.mov = [x, y]; p.style.transform = `translate(${x * R * 0.55}px,${y * R * 0.55}px)`; };
+  const soltar = () => { id = null; FP.mov = [0, 0]; p.style.transform = ''; };
+  j.addEventListener('pointerdown', e => { id = e.pointerId; j.setPointerCapture(id); mover(e); e.preventDefault(); });
+  j.addEventListener('pointermove', e => { if (e.pointerId === id) mover(e); });
+  j.addEventListener('pointerup', soltar); j.addEventListener('pointercancel', soltar);
+}
+$('b-fp').onclick = () => recorrer(true);
+$('fp-salir').onclick = () => recorrer(false);
+
+// ───────────────────────── Arranque ─────────────────────────
+tamano();
+try { BORRADOR = JSON.parse(sessionStorage.getItem('salas3d.borrador') || 'null'); sessionStorage.removeItem('salas3d.borrador'); } catch (e) {}
+cuadro();
+async function entrar() {
+  let motivo = ''; try { motivo = sessionStorage.getItem('salas3d.motivo') || ''; sessionStorage.removeItem('salas3d.motivo'); } catch (e) {}
+  if (!PASE && !K) return puerta(motivo ? esc(motivo) : 'Abre esta página con el link que te envió NEB Chile. Si trabajas en NEB, entra con tu cuenta.', !!motivo);
+  cargando('Entrando…');
+  let j; try { j = await apiPost({ api: 'entrar' }); } catch (e) {
+    cargando(''); if (vencio(e)) return cerrarSesion(e.message);
+    puerta(esc(e.servidor ? e.message : 'No hay conexión con el servidor de NEB. Revisa tu internet e intenta de nuevo.'), true); $('pu-in').textContent = 'Reintentar'; $('pu-in').onclick = () => location.reload(); return;
+  }
+  NEB = j.neb; USUARIO = j.usuario; NOMBRE = j.nombre;
+  DATOS.edificios = j.edificios.map(x => ({ clave: x.clave, nombre: x.nombre, torres: x.torres || {}, nEq: x.n, foto: x.foto, equipos: [], fallas: [], pendientes: [], ots: [] })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  listaEdificios(); acceso();
+  if (P0.edif && !edifDe(P0.edif)) aviso('Tu acceso no incluye el edificio de ese link.', true);
+  const uno = edifDe(P0.edif) || (NEB && edifDe('eco_capital')) || DATOS.edificios[0];
+  await abrirEdificio(uno.clave, P0.torre, P0.tipo); if (!sala) return;
+  editar(false);
+  if (USUARIO) {
+    apiPost({ api: 'proyectos' }).then(p => { Object.assign(SERVIDOR, p.salas || {}); listarProyectos(); }).catch(() => {});
+    if (RECIEN && BORRADOR && BORRADOR.id) { editar(true); sala = BORRADOR; sel = null; mostrar(); tocar(); aviso('Recuperé los cambios que tenías sin guardar.'); }
+  }
+}
+entrar();
+window.__salas = { renderer, scene, camera, controls, FP, enfocar, seleccionar, get sel() { return sel; }, get enViaje() { return !!viaje || Math.abs(zoom) > 0.0005 || !!FP.ir; }, get escala() { return escala; }, get sala() { return sala; }, get editando() { return EDIT; }, vista };
+</script>
+</body>
+</html>
