@@ -138,7 +138,9 @@
   @media (max-width:760px) { body.fp #prop { max-height:40%; } }
   #puerta { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:18px; background:radial-gradient(1200px 700px at 50% 20%, #20252b, #0c0e10); }
   #puerta .c { width:min(430px,100%); text-align:center; } #puerta svg { width:62px; height:62px; } #puerta h1 { font-family:var(--font-display); font-size:23px; margin:10px 0 6px; } #puerta p { color:var(--tenue); margin:0 0 16px; font-size:14px; line-height:1.55; }
-  #puerta p.mal { color:var(--texto); background:rgba(239,106,85,.13); border:1px solid var(--falla); border-radius:8px; padding:9px 12px; } #puerta button { width:auto; padding:10px 20px; font-size:14px; }
+   #puerta form { text-align:left; } #puerta label { display:block; font-size:12.5px; color:var(--tenue); margin:0 0 12px; } #puerta input { margin-top:5px; padding:11px 12px; font-size:16px; color:var(--texto); } #puerta form button.pri { width:100%; margin-top:4px; padding:12px; } #puerta button:disabled { opacity:.6; }
+   #puerta .ojo { float:right; width:auto; padding:0; border:0; background:none; color:var(--acento); font-size:12px; } #puerta .pie { margin:18px 0 0; font-size:12.5px; } #puerta .pie a { color:var(--acento); cursor:pointer; text-decoration:underline; }
+   #puerta p.mal { color:var(--texto); background:rgba(239,106,85,.13); border:1px solid var(--falla); border-radius:8px; padding:9px 12px; } #puerta button { width:auto; padding:10px 20px; font-size:14px; }
   #carga { position:absolute; inset:0; z-index:5; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(16,18,20,.82); color:var(--tenue); font-size:13px; }
   .giro { width:30px; height:30px; border-radius:50%; border:3px solid var(--borde); border-top-color:var(--acento); animation:giro .9s linear infinite; } @keyframes giro { to { transform:rotate(360deg); } }
   body:not(.neb) .solo-neb { display:none !important; } img[data-foto] { background:#23272d; min-height:44px; }
@@ -154,7 +156,7 @@
 <script src="datos/catalogo.js"></script>
 </head>
 <body>
-<div id="puerta"><div class="c"><div id="pu-logo"></div><h1>Salas 3D</h1><div id="pu-txt"></div><button id="pu-in" class="pri">Entrar con cuenta NEB</button><p style="margin:16px 0 0;font-size:12.5px">Si Google muestra varias cuentas, elige la de @nebchile.cl. Si dice "No se pudo abrir el archivo", abre esta página en una ventana de incógnito y entra solo con esa cuenta.</p></div></div>
+<div id="puerta"><div class="c"><div id="pu-logo"></div><h1>Salas 3D</h1><div id="pu-txt"></div><div id="pu-cuerpo"></div></div></div>
 <div id="app">
   <aside>
     <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#000" stroke="rgba(255,255,255,.18)" stroke-width="1"/><g fill="none" stroke="#e6c02a" stroke-width="2.6"><path d="M40.3 71.9 A10.2 10.2 0 0 1 19.9 71.9 L19.9 28.1 A10.5 10.5 0 0 1 37.8 20.7 L59.5 44.8"/><path d="M59.7 28.1 A10.2 10.2 0 0 1 80.1 28.1 L80.1 71.9 A10.5 10.5 0 0 1 62.2 79.3 L40.5 55.2"/></g></svg><span class="w">neb</span><span class="t">Salas 3D</span></div>
@@ -258,7 +260,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Esta página es solo el visor: no contiene datos de ningún edificio. Todo lo entrega el Panel de activos de NEB (Apps Script)
-// a quien tiene acceso: un cliente con su link (#k=…, ve solo sus instalaciones) o NEB con su cuenta (#pase=…, por Faro).
+// a quien tiene acceso: con usuario y contraseña (un cliente ve solo sus instalaciones) o, para editar, NEB desde Faro (#pase=…).
 const DATOS = { edificios: [] };
 const QS = new URLSearchParams(location.search);
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !QS.has('prod');   // pruebas: serve.js simula el servidor
@@ -270,10 +272,16 @@ const P0 = { edif: QS.get('edif'), torre: QS.get('torre'), tipo: QS.get('sala') 
 // la credencial llega en el fragmento (no viaja al sitio), se guarda en este navegador y se quita de la dirección
 let RECIEN = false;
 const guardado = { leer: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, poner: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
-{ const p = location.hash.match(/(?:^#|&)pase=([A-Za-z0-9]{24,})/), k = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{8,})/);
-  if (p) { RECIEN = true; guardado.poner('salas3d.pase', p[1]); guardado.poner('salas3d.k', ''); } else if (k) { guardado.poner('salas3d.k', k[1]); guardado.poner('salas3d.pase', ''); }
-  if (p || k) history.replaceState(null, '', location.pathname + location.search); }
-addEventListener('hashchange', () => { if (/(pase|k)=/.test(location.hash)) location.reload(); });
+{ const p = location.hash.match(/(?:^#|&)pase=([A-Za-z0-9]{24,})/); guardado.poner('salas3d.k', '');   // los links por cliente (#k=) ya no se usan
+  if (p) { RECIEN = true; guardado.poner('salas3d.pase', p[1]); history.replaceState(null, '', location.pathname + location.search); } }
+addEventListener('hashchange', () => { if (/pase=/.test(location.hash)) location.reload(); });
+const EMBED = window.top !== window;   // dentro de Faro
+/** La contraseña no sale del navegador: se envía este resultado (igual en AppAccesos.html del Panel de activos). */
+async function derivar(usuario, clave) {
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(clave.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('neb-portal|' + usuario.trim().toLowerCase()), iterations: 600000 }, k, 256);
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -666,7 +674,7 @@ const CONSTRUIR = {
 // Un cliente solo ve. Editar exige entrar con una cuenta @nebchile.cl (pase de Faro, que verifica el servidor)
 // y nada se guarda hasta apretar "Guardar": las salas quedan en la planilla OT NEB, iguales para todos.
 let sala = null, sel = null, uid = 1;
-let PASE = guardado.leer('salas3d.pase'), K = PASE ? '' : guardado.leer('salas3d.k'), USUARIO = '', NEB = false, NOMBRE = '', EDIT = false, sucio = false, pila = [], BORRADOR = null;
+let PASE = guardado.leer('salas3d.pase'), SES = PASE ? '' : guardado.leer('salas3d.s'), USUARIO = '', NEB = false, NOMBRE = '', EDIT = false, sucio = false, pila = [], BORRADOR = null;
 const SERVIDOR = {};   // id → sala guardada en el servidor
 const VIVO = {};       // clave → { t, ok, cargando }: lectura en vivo del edificio
 const REALES = {};     // id → sala levantada desde fotos y planos (llega con cada edificio)
@@ -1071,16 +1079,60 @@ async function pedir(url, opt) {
     return j;
   } finally { clearTimeout(t); }
 }
-const apiPost = b => pedir(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign(PASE ? { pase: PASE } : { k: K }, b)) });
+const apiPost = b => pedir(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign(PASE ? { pase: PASE } : { s: SES }, b)) });
 function aviso(txt, err) { const a = $('aviso'); a.textContent = txt; a.className = err ? 'err' : ''; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', err ? 7000 : 3200); }
-const vencio = e => e && e.servidor && (e.codigo === 'ingreso' || e.codigo === 'acceso');
+const vencio = e => e && e.servidor && /^(ingreso|acceso|cambio)$/.test(e.codigo);
 /** Sale: borra la credencial de este navegador y todo lo que estaba en pantalla. */
 function cerrarSesion(motivo) {
-  sucio = false; guardado.poner('salas3d.pase', ''); guardado.poner('salas3d.k', '');
+  sucio = false; guardado.poner(PASE ? 'salas3d.pase' : 'salas3d.s', ''); if (!motivo) guardado.poner('salas3d.s', '');
   if (motivo) { try { sessionStorage.setItem('salas3d.motivo', motivo); } catch (e) {} }
   ingresar.yendo = true; location.replace(location.pathname + (motivo && sala && sala.edificio ? '?' + new URLSearchParams({ edif: sala.edificio, torre: sala.torre, sala: sala.tipo }) : motivo ? location.search : ''));
 }
-function puerta(html, malo) { $('pu-logo').innerHTML = document.querySelector('.logo svg').outerHTML; $('pu-txt').innerHTML = '<p' + (malo ? ' class="mal"' : '') + '>' + html + '</p>' + (malo && !/Pide a NEB/.test(html) ? '<p>Si eres cliente, abre el link que te envió NEB Chile.</p>' : ''); $('puerta').style.display = 'flex'; $('pu-in').onclick = ingresar; }
+function puerta(html, malo, cuerpo) { $('pu-logo').innerHTML = document.querySelector('.logo svg').outerHTML; $('pu-txt').innerHTML = html ? '<p' + (malo ? ' class="mal" role="alert"' : '') + '>' + html + '</p>' : ''; $('pu-cuerpo').innerHTML = cuerpo || ''; $('puerta').style.display = 'flex'; return $('pu-cuerpo'); }
+const puertaMsg = (txt, malo) => { $('pu-txt').innerHTML = '<p' + (malo ? ' class="mal" role="alert"' : '') + '>' + esc(txt) + '</p>'; };
+/** Hace algo con el botón ocupado y muestra el error en la misma pantalla. */
+async function puertaHacer(f, texto, hacer) {
+  const b = f.querySelector('button.pri'), antes = b.textContent; if (b.disabled) return; b.disabled = true; b.textContent = texto;
+  try { await hacer(); } catch (e) { puertaMsg(e.servidor || e.propio ? e.message : 'No hay conexión con el servidor de NEB. Revisa tu internet e intenta de nuevo.', true); }
+  b.disabled = false; b.textContent = antes;
+}
+const OJO = '<button type="button" class="ojo">Mostrar</button>';
+function ojos(f) { f.querySelectorAll('.ojo').forEach(o => o.onclick = () => { const i = o.parentNode.querySelector('input'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; o.textContent = ver ? 'Ocultar' : 'Mostrar'; }); }
+/** Pantalla de usuario y contraseña. Dentro de Faro no hace falta: se vuelve a abrir desde el menú. */
+function pedirUsuario(motivo) {
+  if (EMBED) return puerta((motivo ? esc(motivo) + '<br>' : '') + 'Abre de nuevo Salas 3D desde el menú de Faro.', !!motivo);
+  const f = puerta(motivo ? esc(motivo) : 'Entra con el usuario y la contraseña que te entregó NEB Chile.', !!motivo, `<form novalidate><label>Usuario<input id="pu-u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" value="${esc(guardado.leer('salas3d.usuario'))}"></label>
+    <label>${OJO}Contraseña<input id="pu-c" type="password" autocomplete="current-password" maxlength="200"></label><button class="pri">Entrar</button></form>
+    <p class="pie">¿Olvidaste tu contraseña? Pide una nueva a NEB Chile.<br>¿Trabajas en NEB y quieres editar? <a id="pu-faro">Entra por Faro</a>.</p>`).querySelector('form');
+  ojos(f); $('pu-faro').onclick = ingresar; $($('pu-u').value ? 'pu-c' : 'pu-u').focus();
+  f.onsubmit = ev => { ev.preventDefault(); const u = $('pu-u').value.trim().toLowerCase(), c = $('pu-c').value;
+    if (!u || !c) return puertaMsg('Escribe tu usuario y tu contraseña.', true);
+    puertaHacer(f, 'Entrando…', async () => { const d = await derivar(u, c), j = await apiPost({ api: 'login', usuario: u, clave: d });
+      guardado.poner('salas3d.usuario', u); if (j.temporal) return pedirClave(u, d);
+      listoSesion(j.s); });
+  };
+}
+function listoSesion(s) { SES = s; PASE = ''; guardado.poner('salas3d.pase', ''); guardado.poner('salas3d.s', s); $('puerta').style.display = 'none'; entrar(); }
+/** Crear la contraseña propia: obligatorio con la inicial (actual = su resultado) o voluntario desde el panel (pide la actual). */
+function pedirClave(usuario, actual) {
+  const f = puerta(actual ? 'Es tu primer ingreso. Crea tu propia contraseña para continuar.' : 'Cambia tu contraseña. Se cerrará tu sesión en otros equipos.', false, `<form novalidate><input type="hidden" autocomplete="username" value="${esc(usuario)}">${actual ? '' : `<label>${OJO}Contraseña actual<input id="pc-a" type="password" autocomplete="current-password" maxlength="200"></label>`}
+    <label>${OJO}Contraseña nueva (10 caracteres o más)<input id="pc-1" type="password" autocomplete="new-password" maxlength="200"></label><label>Repítela<input id="pc-2" type="password" autocomplete="new-password" maxlength="200"></label><button class="pri">Guardar contraseña</button></form>${actual ? '' : '<p class="pie"><a id="pc-no">Volver</a></p>'}`).querySelector('form');
+  ojos(f); if ($('pc-no')) $('pc-no').onclick = () => { $('puerta').style.display = 'none'; }; f.querySelector('label input').focus();
+  f.onsubmit = ev => { ev.preventDefault(); const a = $('pc-a') ? $('pc-a').value : '', n = $('pc-1').value, mal = !actual && !a ? 'Escribe tu contraseña actual.' : n.length < 10 ? 'La contraseña nueva debe tener 10 caracteres o más.' : n.toLowerCase().includes(usuario) || new Set(n).size < 5 ? 'Esa contraseña es muy fácil de adivinar. Prueba con varias palabras.' : n !== $('pc-2').value ? 'Las dos contraseñas no son iguales.' : '';
+    if (mal) return puertaMsg(mal, true);
+    puertaHacer(f, 'Guardando…', async () => { const j = await apiPost({ api: 'cambiarClave', usuario, clave: actual || await derivar(usuario, a), nueva: await derivar(usuario, n) });
+      if (actual) return listoSesion(j.s);
+      SES = j.s; guardado.poner('salas3d.s', j.s); $('puerta').style.display = 'none'; aviso('Contraseña cambiada.'); });
+  };
+}
+/** Pregunta propia: el navegador no muestra confirm() cuando la página está dentro de Faro. */
+function preguntar(txt, si) {
+  return new Promise(ok => { const c = tarjeta(`<p style="white-space:pre-line;font-size:15px">${esc(txt)}</p><div class="fila"><button data-r="0">Cancelar</button><button class="pri" data-r="1">${esc(si || 'Aceptar')}</button></div>`), v = $('visor');
+    const fin = r => { obs.disconnect(); removeEventListener('keydown', tecla, true); if (v.firstChild === c) { v.style.display = 'none'; v.innerHTML = ''; } ok(r); };
+    const tecla = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fin(false); } };
+    const obs = new MutationObserver(() => { if (v.style.display === 'none' || v.firstChild !== c) fin(false); }); obs.observe(v, { attributes: true, childList: true });
+    addEventListener('keydown', tecla, true); c.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { e.stopPropagation(); fin(b.dataset.r === '1'); } }; c.querySelector('.pri').focus(); });
+}
 function cargando(txt) { $('carga').style.display = txt ? 'flex' : 'none'; $('carga-txt').textContent = txt || ''; }
 /** Pide un edificio completo: inventario, estado, fallas, OT y sus salas. */
 async function traer(clave) {
@@ -1122,12 +1174,13 @@ async function cargarVivo(clave) {
 // ───────────────────────── Ingreso y modo edición ─────────────────────────
 function ingresar() {
   try { if (sucio) sessionStorage.setItem('salas3d.borrador', JSON.stringify(sala)); } catch (e) {}
+  if (EMBED) { ingresar.yendo = true; guardado.poner('salas3d.pase', ''); return pedirUsuario('Tu ingreso venció.' + (sucio ? ' Tus cambios quedaron guardados en este navegador.' : '')); }
   ingresar.yendo = true; location.href = urlIngreso(sala && sala.edificio || P0.edif);
 }
-function editar(on) {
+async function editar(on) {
   if (on && !USUARIO) return;
   if (on && FP.on) recorrer(false);
-  if (!on && sucio) { if (!confirm('Hay cambios sin guardar.\n¿Salir de la edición y descartarlos?')) return; EDIT = false; abrir(JSON.parse(pila[0]), false); }
+  if (!on && sucio) { if (!await preguntar('Hay cambios sin guardar.\n¿Salir de la edición y descartarlos?', 'Descartar')) return; EDIT = false; abrir(JSON.parse(pila[0]), false); }
   EDIT = on; document.body.classList.toggle('editando', on);
   $('ayuda').textContent = on ? 'Arrastrar equipo: mover · R: girar · Supr: eliminar · Ctrl+D: duplicar · Ctrl+Z: deshacer · Ctrl+S: guardar'
     : 'Arrastrar: girar · Botón derecho: desplazar · Rueda: acercar · Clic en un equipo: ficha · Doble clic: acercarse a él';
@@ -1169,17 +1222,17 @@ function sesionVencida(e) {
   if (!sucio) return cerrarSesion(e.message);
   const c = tarjeta('<h3>Tu ingreso venció</h3><p>Los cambios de esta sala siguen aquí. Entra de nuevo con tu cuenta NEB para guardarlos.</p><button class="pri">Entrar de nuevo</button>'); c.querySelector('button').onclick = ingresar;
 }
-const salirSinGuardar = () => !sucio || confirm('Hay cambios sin guardar en esta sala.\n¿Descartarlos?');
+const salirSinGuardar = async () => !sucio || preguntar('Hay cambios sin guardar en esta sala.\n¿Descartarlos?', 'Descartar');
 addEventListener('beforeunload', e => { if (sucio && !ingresar.yendo) { e.preventDefault(); e.returnValue = ''; } });
 function acceso() {
   document.body.classList.toggle('neb', !!USUARIO);
-  const panelA = PANEL_URL + '?' + new URLSearchParams(Object.assign(K ? { k: K } : {}, sala && sala.edificio ? { edif: sala.edificio } : {}));
   $('acceso').innerHTML = `<div class="sub" style="margin-bottom:6px">Entraste como <b style="color:var(--texto)">${esc(USUARIO || NOMBRE)}</b>.${USUARIO ? ' Puedes editar las salas.' : DATOS.edificios.length > 1 ? ' Ves tus ' + DATOS.edificios.length + ' instalaciones.' : ''}</div>
     ${USUARIO ? '<button id="ac-ed" class="solo-ver pri" style="margin-bottom:6px">✎ Editar esta sala</button>' : ''}
-    <div class="fila"><a class="boton" id="ac-panel" href="${esc(panelA)}" target="_blank" rel="noopener">Panel de activos</a><button id="ac-sal">Salir</button></div>`;
-  $('ac-panel').onclick = () => { if (K && sala) $('ac-panel').href = PANEL_URL + '?' + new URLSearchParams({ k: K, edif: sala.edificio }); };
+    <div class="fila">${USUARIO ? '<a class="boton" id="ac-panel" target="_blank" rel="noopener">Panel de activos</a>' : '<button id="ac-clave">Cambiar contraseña</button>'}${EMBED ? '' : '<button id="ac-sal">Salir</button>'}</div>`;
+  if ($('ac-panel')) { const p = $('ac-panel'), ir = () => { p.href = PANEL_URL + (sala && sala.edificio ? '?' + new URLSearchParams({ edif: sala.edificio }) : ''); }; ir(); p.onclick = ir; }   // solo NEB: el cliente no ve el Panel de activos
+  if ($('ac-clave')) $('ac-clave').onclick = () => pedirClave(SES.split('|')[0]);
   if ($('ac-ed')) $('ac-ed').onclick = () => { if (movil()) panel(false); editar(true); };
-  $('ac-sal').onclick = () => { if (sucio && !confirm('Hay cambios sin guardar.\n¿Salir y descartarlos?')) return; if (!confirm(USUARIO ? '¿Cerrar tu sesión en este navegador?' : '¿Salir? Para volver a entrar necesitarás abrir otra vez tu link.')) return; cerrarSesion(); };
+  if ($('ac-sal')) $('ac-sal').onclick = async () => { if (await preguntar(sucio ? 'Hay cambios sin guardar.\n¿Salir y descartarlos?' : '¿Cerrar tu sesión en este navegador?', 'Salir')) cerrarSesion(); };
 }
 
 // ───────────────────────── Ficha del equipo ─────────────────────────
@@ -1589,9 +1642,9 @@ function cajaEdificios(abierta) {
   const a = $('lista-edif').querySelector('.act'); if (a) $('lista-edif').scrollTop = a.offsetTop - $('lista-edif').offsetTop - 40;
   if (!movil()) $('edif-buscar').focus();
 }
-function elegirEdificio(clave) {
+async function elegirEdificio(clave) {
   if (!edifDe(clave)) return;
-  if (!salirSinGuardar()) return;
+  if (!await salirSinGuardar()) return;
   cajaEdificios(false); if (movil()) panel(false); abrirEdificio(clave);
 }
 
@@ -1600,15 +1653,15 @@ $('edif').onclick = () => cajaEdificios($('edif-caja').style.display === 'none')
 $('edif-buscar').oninput = listaEdificios;
 $('edif-buscar').onkeydown = ev => { if (ev.key === 'Enter') { const b = $('lista-edif').querySelector('button'); if (b) elegirEdificio(b.dataset.c); } else if (ev.key === 'Escape') { ev.stopPropagation(); cajaEdificios(false); } };
 $('lista-edif').onclick = ev => { const b = ev.target.closest('button[data-c]'); if (b) elegirEdificio(b.dataset.c); };
-$('torre').onchange = () => { if (!sala || !sala.edificio) return; if (!salirSinGuardar()) return mostrar(); abrirEdificio(sala.edificio, $('torre').value, $('tipo').value); };
-$('tipo').onchange = () => { if (!salirSinGuardar()) return mostrar(); if (sala.edificio) abrirEdificio(sala.edificio, sala.torre, $('tipo').value); else nuevoProyecto($('tipo').value); };
-$('b-armar').onclick = () => {
+$('torre').onchange = async () => { if (!sala || !sala.edificio) return; if (!await salirSinGuardar()) return mostrar(); abrirEdificio(sala.edificio, $('torre').value, $('tipo').value); };
+$('tipo').onchange = async () => { if (!await salirSinGuardar()) return mostrar(); if (sala.edificio) abrirEdificio(sala.edificio, sala.torre, $('tipo').value); else nuevoProyecto($('tipo').value); };
+$('b-armar').onclick = async () => {
   const e = edifDe(sala.edificio); if (!EDIT || !e) return;
-  if (!confirm('¿Volver a distribuir automáticamente los equipos del inventario?\nReemplaza la distribución que estás viendo (puedes deshacerlo antes de guardar).')) return;
+  if (!await preguntar('¿Volver a distribuir automáticamente los equipos del inventario?\nReemplaza la distribución que estás viendo (puedes deshacerlo antes de guardar).', 'Distribuir')) return;
   sala = salaAuto(e, sala.torre, sala.tipo); sel = null; mostrar(); tocar();
 };
-$('b-nueva').onclick = () => { if (EDIT && salirSinGuardar()) nuevoProyecto($('tipo').value); };
-$('guardadas').onchange = () => { const s = SERVIDOR[$('guardadas').value]; if (!s) return; if (!salirSinGuardar()) return mostrar(); abrir(copia(s)); };
+$('b-nueva').onclick = async () => { if (EDIT && await salirSinGuardar()) nuevoProyecto($('tipo').value); };
+$('guardadas').onchange = async () => { const s = SERVIDOR[$('guardadas').value]; if (!s) return; if (!await salirSinGuardar()) return mostrar(); abrir(copia(s)); };
 $('nombre').onchange = () => { sala.nombre = $('nombre').value; tocar(); };
 ['ancho', 'fondo', 'alto'].forEach(k => $(k).onchange = () => { const n = parseFloat($(k).value); if (n >= 2) { sala[k] = n; sala.items.forEach(acotar); redibujar(); tocar(); } });
 ['v-tub', 'v-etq', 'v-rot', 'v-est'].forEach(id => $(id).onchange = () => { dibujarTubos(); dibujarEstados(); dibujarEtiquetas(); });
@@ -1629,15 +1682,15 @@ $('f-imp').onchange = async () => {
   const f = $('f-imp').files[0]; if (!f || !EDIT) return;
   try {
     const s = JSON.parse(await f.text()); if (!Array.isArray(s.items) || !s.ancho) throw 0;
-    if (s.tipo !== sala.tipo) { alert('El archivo es de una ' + (s.tipo === 'CT' ? 'central térmica' : 'sala de bombas') + ': abre primero una sala de ese tipo.'); }
+    if (s.tipo !== sala.tipo) { aviso('El archivo es de una ' + (s.tipo === 'CT' ? 'central térmica' : 'sala de bombas') + ': abre primero una sala de ese tipo.', true); }
     else { sala = Object.assign(s, { id: sala.id, edificio: sala.edificio, torre: sala.torre, nombre: sala.nombre }); delete sala.auto; sel = null; mostrar(); tocar(); }
-  } catch (e) { alert('El archivo no es una sala exportada desde aquí.'); }
+  } catch (e) { aviso('El archivo no es una sala exportada desde aquí.', true); }
   $('f-imp').value = '';
 };
 $('b-borrar').onclick = async () => {
   if (!EDIT || !SERVIDOR[sala.id]) return;
   const proy = !sala.edificio;
-  if (!confirm(proy ? '¿Eliminar el proyecto "' + sala.nombre + '"?' : '¿Quitar la distribución guardada de esta sala?\nTodos volverán a ver la distribución de base.')) return;
+  if (!await preguntar(proy ? '¿Eliminar el proyecto "' + sala.nombre + '"?' : '¿Quitar la distribución guardada de esta sala?\nTodos volverán a ver la distribución de base.', proy ? 'Eliminar' : 'Quitar')) return;
   try {
     await apiPost({ api: 'eliminar', id: sala.id }); delete SERVIDOR[sala.id]; sucio = false; aviso('Listo.');
     if (proy) abrirEdificio(DATOS.edificios[0].clave); else abrirEdificio(sala.edificio, sala.torre, sala.tipo, false);
@@ -1764,11 +1817,11 @@ try { BORRADOR = JSON.parse(sessionStorage.getItem('salas3d.borrador') || 'null'
 cuadro();
 async function entrar() {
   let motivo = ''; try { motivo = sessionStorage.getItem('salas3d.motivo') || ''; sessionStorage.removeItem('salas3d.motivo'); } catch (e) {}
-  if (!PASE && !K) return puerta(motivo ? esc(motivo) : 'Abre esta página con el link que te envió NEB Chile. Si trabajas en NEB, entra con tu cuenta.', !!motivo);
+  if (!PASE && !SES) return pedirUsuario(motivo);
   cargando('Entrando…');
   let j; try { j = await apiPost({ api: 'entrar' }); } catch (e) {
     cargando(''); if (vencio(e)) return cerrarSesion(e.message);
-    puerta(esc(e.servidor ? e.message : 'No hay conexión con el servidor de NEB. Revisa tu internet e intenta de nuevo.'), true); $('pu-in').textContent = 'Reintentar'; $('pu-in').onclick = () => location.reload(); return;
+    puerta(esc(e.servidor ? e.message : 'No hay conexión con el servidor de NEB. Revisa tu internet e intenta de nuevo.'), true, '<button class="pri" id="pu-in">Reintentar</button>'); $('pu-in').onclick = () => location.reload(); return;
   }
   NEB = j.neb; USUARIO = j.usuario; NOMBRE = j.nombre;
   DATOS.edificios = j.edificios.map(x => ({ clave: x.clave, nombre: x.nombre, torres: x.torres || {}, nEq: x.n, foto: x.foto, equipos: [], fallas: [], pendientes: [], ots: [] })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
